@@ -103,6 +103,8 @@ func newServeCmd(deps *Deps) *cobra.Command {
 
 				go func() {
 					fmt.Printf("Web UI: http://127.0.0.1:%d (token: %s)\n", port, token)
+					fmt.Printf("MetaCubeXD UI: http://127.0.0.1:%d/ (API: same host, token from daemon.json)\n", port)
+					fmt.Printf("Classic UI: http://127.0.0.1:%d/classic/\n", port)
 					if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 						fmt.Fprintf(os.Stderr, "web ui: %v\n", err)
 						stop()

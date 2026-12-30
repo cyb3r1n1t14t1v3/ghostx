@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/clashapi"
 	"github.com/cyb3r1n1t14t1v3/ghostx/internal/config"
 	"github.com/cyb3r1n1t14t1v3/ghostx/internal/daemon"
 	"github.com/cyb3r1n1t14t1v3/ghostx/internal/store"
@@ -15,6 +16,9 @@ import (
 
 //go:embed webdist/*
 var webFS embed.FS
+
+//go:embed all:metacubexd
+var metaFS embed.FS
 
 // WebVersion is the web UI / API version reported by /api/status.
 const WebVersion = "1.0.0"
@@ -52,23 +56,42 @@ func (s *Server) Addr() string { return s.opts.Addr }
 
 // Handler returns the fully routed HTTP handler (auth + API + static files).
 // Exposed for tests and for embedding in another server.
+//
+// Route layout:
+//   - /api/*            ghostx JSON/WS API (token auth)
+//   - /version, /proxies, /connections, ...  mihomo/Clash-compatible API
+//     (internal/clashapi; own token auth via Bearer header or ?token=/?secret=)
+//   - /                 MetaCubeXD dashboard (embedded dist)
+//   - /classic/         the original ghostx SPA
 func (s *Server) Handler() http.Handler {
 	api := &apiServer{mgr: s.mgr, st: s.st, cfg: s.cfg, dir: s.dir}
 	mux := http.NewServeMux()
 	api.register(mux)
 
-	static, err := fs.Sub(webFS, "webdist")
+	clashapi.New(s.mgr, s.st, s.cfg, s.dir, s.opts.Token).Register(mux)
+
+	classic, err := fs.Sub(webFS, "webdist")
 	if err != nil {
 		// unreachable: webdist is embedded at compile time
 		panic(err)
 	}
-	fileServer := http.FileServerFS(static)
+	mux.Handle("/classic/", http.StripPrefix("/classic/", http.FileServerFS(classic)))
+	mux.HandleFunc("/classic", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/classic/", http.StatusMovedPermanently)
+	})
+
+	meta, err := fs.Sub(metaFS, "metacubexd")
+	if err != nil {
+		// unreachable: metacubexd is embedded at compile time
+		panic(err)
+	}
+	metaServer := http.FileServerFS(meta)
 	mux.Handle("/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/" {
-			http.ServeFileFS(w, r, static, "index.html")
+			http.ServeFileFS(w, r, meta, "index.html")
 			return
 		}
-		fileServer.ServeHTTP(w, r)
+		metaServer.ServeHTTP(w, r)
 	}))
 
 	return s.authorize(mux)

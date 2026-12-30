@@ -6,6 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Clash/mihomo-compatible API shim (`internal/clashapi`) + embedded MetaCubeXD
+  dashboard: the daemon now serves the official MetaCubeXD UI at `/`, the
+  classic ghostx SPA at `/classic/`, and a mihomo-style REST/WS API
+  (`/version`, `/configs`, `/proxies`, `/connections`, `/traffic`, `/logs`,
+  `/rules`) guarded by the daemon token (Bearer header, `?token=` or
+  `?secret=`). Point MetaCubeXD's API address at the daemon host with the
+  daemon.json token as secret.
+
 ## [0.1.0] - 2026-12-30
 
 First release of ghostx — a fork of happ-cli, rebuilt around a headless daemon

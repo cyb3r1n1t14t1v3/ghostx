@@ -187,14 +187,27 @@ func TestProfilesAndServers(t *testing.T) {
 
 func TestStaticIndex(t *testing.T) {
 	ts, _, _ := newTestServer(t, "")
+
+	// Root serves the embedded MetaCubeXD dashboard.
 	res := get(t, ts.URL+"/")
 	defer res.Body.Close()
 	if res.StatusCode != http.StatusOK {
 		t.Fatalf("status = %d", res.StatusCode)
 	}
 	data, _ := readAll(res)
-	if !bytes.Contains(data, []byte("<title>ghostx</title>")) {
-		t.Errorf("index.html not served")
+	if !bytes.Contains(data, []byte("<title>MetaCubeXD</title>")) {
+		t.Errorf("MetaCubeXD index.html not served at /")
+	}
+
+	// The classic SPA remains reachable at /classic/.
+	res2 := get(t, ts.URL+"/classic/")
+	defer res2.Body.Close()
+	if res2.StatusCode != http.StatusOK {
+		t.Fatalf("classic status = %d", res2.StatusCode)
+	}
+	data2, _ := readAll(res2)
+	if !bytes.Contains(data2, []byte("<title>ghostx</title>")) {
+		t.Errorf("classic index.html not served at /classic/")
 	}
 }
 
