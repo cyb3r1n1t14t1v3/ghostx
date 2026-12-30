@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-30
+
 ### Added
 
 - Clash/mihomo-compatible API shim (`internal/clashapi`) + embedded MetaCubeXD
@@ -63,5 +65,6 @@ with interactive and web front-ends.
 - `ghx add` no longer depends on removed helpers; single share links are stored
   in a `manual` profile.
 
-[Unreleased]: https://github.com/cyb3r1n1t14t1v3/ghostx/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/cyb3r1n1t14t1v3/ghostx/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/cyb3r1n1t14t1v3/ghostx/releases/tag/v0.2.0
 [0.1.0]: https://github.com/cyb3r1n1t14t1v3/ghostx/releases/tag/v0.1.0
