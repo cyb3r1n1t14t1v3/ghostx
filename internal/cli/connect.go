@@ -15,13 +15,13 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/aimuzov/happ-cli/internal/check"
-	"github.com/aimuzov/happ-cli/internal/config"
-	"github.com/aimuzov/happ-cli/internal/firewall"
-	"github.com/aimuzov/happ-cli/internal/link"
-	"github.com/aimuzov/happ-cli/internal/sysproxy"
-	"github.com/aimuzov/happ-cli/internal/tunnel"
-	"github.com/aimuzov/happ-cli/internal/xray"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/check"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/config"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/firewall"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/link"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/sysproxy"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/tunnel"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/xray"
 )
 
 // directSOMark is the SO_MARK carried by xray's direct outbound in Linux TUN
@@ -198,7 +198,7 @@ func newConnectCmd(deps *Deps) *cobra.Command {
 	cmd.Flags().IntVar(&opts.checkInterval, "check-interval", opts.checkInterval, "seconds between health checks")
 	cmd.Flags().StringVar(&opts.checkURL, "check-url", opts.checkURL, "URL for health check")
 	cmd.Flags().BoolVar(&opts.dnsProxy, "dns-proxy", opts.dnsProxy, "route DNS through proxy (disable for local DNS)")
-	cmd.Flags().BoolVar(&opts.autoUpdate, "auto-update", opts.autoUpdate, "check GitHub for a newer happ and install it before connecting (best effort)")
+	cmd.Flags().BoolVar(&opts.autoUpdate, "auto-update", opts.autoUpdate, "check GitHub for a newer ghx and install it before connecting (best effort)")
 	cmd.Flags().StringArrayVar(&opts.exclude, "exclude", opts.exclude, "domain or IPv4 CIDR to send outside the tunnel (repeatable)")
 	cmd.Flags().StringVar(&opts.excludeFile, "exclude-file", opts.excludeFile, "file with exclusion entries, one per line (default: <config dir>/exclude.txt if present)")
 	_ = cmd.RegisterFlagCompletionFunc("sub", completeSubFlag(deps))

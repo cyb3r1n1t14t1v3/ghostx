@@ -4,9 +4,9 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/aimuzov/happ-cli/internal/device"
-	"github.com/aimuzov/happ-cli/internal/profile"
-	"github.com/aimuzov/happ-cli/internal/store"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/device"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/profile"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/store"
 )
 
 // Store provides subscription storage. Implemented by *store.Store.

@@ -5,7 +5,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/aimuzov/happ-cli/internal/sysproxy"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/sysproxy"
 )
 
 func newSysProxyCmd() *cobra.Command {

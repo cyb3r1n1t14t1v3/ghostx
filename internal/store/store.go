@@ -7,8 +7,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/aimuzov/happ-cli/internal/link"
-	"github.com/aimuzov/happ-cli/internal/profile"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/link"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/profile"
 )
 
 // SubEntry is one stored subscription and its cached links.
@@ -47,13 +47,13 @@ type Store struct {
 	state state
 }
 
-// DefaultDir returns the per-user config directory for happ-cli.
+// DefaultDir returns the per-user config directory for ghostx.
 func DefaultDir() (string, error) {
 	base, err := os.UserConfigDir()
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(base, "happ-cli"), nil
+	return filepath.Join(base, "ghostx"), nil
 }
 
 // Open loads the store rooted at dir, creating an empty one if none exists.

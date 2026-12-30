@@ -11,7 +11,7 @@ permissions:
 
 env:
   CGO_ENABLED: 0
-  BINARY: happ
+  BINARY: ghx
 
 jobs:
   build:
@@ -82,13 +82,13 @@ jobs:
           mkdir -p build
           OUTPUT_NAME="build/${BINARY}"
           [ "${{ matrix.build.os }}" = "windows" ] && OUTPUT_NAME="${OUTPUT_NAME}.exe"
-          # Tag builds report their tag as `happ --version` (the self-updater
+          # Tag builds report their tag as `ghostx --version` (the self-updater
           # relies on it); branch/workflow_dispatch builds keep "dev".
           LDFLAGS="-s -w"
           if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
             LDFLAGS="${LDFLAGS} -X main.version=${GITHUB_REF_NAME}"
           fi
-          go build -trimpath -ldflags "${LDFLAGS}" -o "${OUTPUT_NAME}" ./cmd/happ/
+          go build -trimpath -ldflags "${LDFLAGS}" -o "${OUTPUT_NAME}" ./cmd/ghostx/
           ls -lh "${OUTPUT_NAME}"
 
       - name: Package

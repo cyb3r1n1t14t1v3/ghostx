@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/aimuzov/happ-cli/internal/check"
-	"github.com/aimuzov/happ-cli/internal/link"
-	"github.com/aimuzov/happ-cli/internal/xray"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/check"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/link"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/xray"
 )
 
 func freePort(t *testing.T) int {

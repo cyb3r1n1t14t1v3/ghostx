@@ -3,7 +3,7 @@ package xray
 import (
 	"fmt"
 
-	"github.com/aimuzov/happ-cli/internal/link"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/link"
 )
 
 // Supported reports whether xray-core can dial the given protocol as an

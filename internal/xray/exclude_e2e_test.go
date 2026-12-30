@@ -10,7 +10,7 @@ import (
 
 	"golang.org/x/net/proxy"
 
-	"github.com/aimuzov/happ-cli/internal/link"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/link"
 )
 
 // startSSServer runs a real Shadowsocks server and returns it with its port.

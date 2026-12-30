@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/aimuzov/happ-cli/internal/store"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/store"
 )
 
 // ssSubscriptionServer serves a subscription body with one SIP002 ss link.

@@ -9,7 +9,7 @@ func TestParseConnectedRoutes(t *testing.T) {
 	out := `default via 10.1.1.1 dev eth3
 192.168.1.0/24 dev br0 proto kernel scope link src 192.168.1.1
 10.1.1.0/24 dev eth3 proto kernel scope link src 10.1.1.2
-10.9.9.0/24 dev thapp proto kernel scope link src 10.9.9.1
+10.9.9.0/24 dev tghx proto kernel scope link src 10.9.9.1
 this line has no device
 `
 	routes := parseConnectedRoutes(out)
@@ -17,7 +17,7 @@ this line has no device
 	want := []connectedRoute{
 		{Dst: "192.168.1.0/24", Dev: "br0", Src: "192.168.1.1"},
 		{Dst: "10.1.1.0/24", Dev: "eth3", Src: "10.1.1.2"},
-		{Dst: "10.9.9.0/24", Dev: "thapp", Src: "10.9.9.1"},
+		{Dst: "10.9.9.0/24", Dev: "tghx", Src: "10.9.9.1"},
 	}
 	if !reflect.DeepEqual(routes, want) {
 		t.Errorf("parseConnectedRoutes = %#v, want %#v", routes, want)
@@ -38,9 +38,9 @@ func TestLanCIDRsExcludesTunAndAddsConstants(t *testing.T) {
 	connected := []connectedRoute{
 		{Dst: "192.168.1.0/24", Dev: "br0"},
 		{Dst: "10.1.1.0/24", Dev: "eth3"},
-		{Dst: "10.9.9.0/24", Dev: "thapp"},
+		{Dst: "10.9.9.0/24", Dev: "tghx"},
 	}
-	got := lanCIDRs(connected, "thapp")
+	got := lanCIDRs(connected, "tghx")
 	want := []string{"192.168.1.0/24", "10.1.1.0/24", "169.254.0.0/16", "224.0.0.0/4"}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("lanCIDRs = %v, want %v", got, want)
@@ -54,8 +54,8 @@ func TestLanCIDRsStableOrderAndDedupe(t *testing.T) {
 		{Dst: "169.254.0.0/16", Dev: "br0"},
 		{Dst: "224.0.0.0/4", Dev: "br0"},
 	}
-	first := lanCIDRs(connected, "thapp")
-	second := lanCIDRs(connected, "thapp")
+	first := lanCIDRs(connected, "tghx")
+	second := lanCIDRs(connected, "tghx")
 	want := []string{"192.168.1.0/24", "169.254.0.0/16", "224.0.0.0/4"}
 	if !reflect.DeepEqual(first, want) {
 		t.Errorf("lanCIDRs = %v, want %v", first, want)
@@ -66,7 +66,7 @@ func TestLanCIDRsStableOrderAndDedupe(t *testing.T) {
 }
 
 func TestLanCIDRsEmptyConnected(t *testing.T) {
-	got := lanCIDRs(nil, "thapp")
+	got := lanCIDRs(nil, "tghx")
 	want := []string{"169.254.0.0/16", "224.0.0.0/4"}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("lanCIDRs = %v, want %v", got, want)

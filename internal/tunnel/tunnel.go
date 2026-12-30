@@ -13,7 +13,7 @@ type Options struct {
 	// these are pinned to the physical gateway so the tunnel does not loop.
 	ServerIPs []string
 	// TunName is the TUN device name. The default is platform-specific:
-	// "thapp" on Linux, the lowest free "utunN" on macOS.
+	// "tghx" on Linux, the lowest free "utunN" on macOS.
 	TunName string
 	// TunIP is the address assigned to the tun device (default "198.18.0.1").
 	TunIP string

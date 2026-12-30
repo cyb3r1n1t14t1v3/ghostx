@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/aimuzov/happ-cli/internal/xray"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/xray"
 )
 
 // setTestHome points the config dir at dir for the duration of the test.

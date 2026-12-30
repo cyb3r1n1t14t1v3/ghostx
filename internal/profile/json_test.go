@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/aimuzov/happ-cli/internal/link"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/link"
 )
 
 func TestParseJSONBody_ValidArray(t *testing.T) {

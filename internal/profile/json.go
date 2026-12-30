@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/aimuzov/happ-cli/internal/link"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/link"
 )
 
 // xrayEntry is a single config entry from the Incy JSON subscription array.

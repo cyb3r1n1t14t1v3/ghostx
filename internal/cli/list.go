@@ -7,7 +7,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/aimuzov/happ-cli/internal/xray"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/xray"
 )
 
 func newListCmd(deps *Deps) *cobra.Command {

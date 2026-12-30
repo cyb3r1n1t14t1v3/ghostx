@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/aimuzov/happ-cli/internal/profile"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/profile"
 )
 
 // formatBytes renders a byte count in human-readable units.

@@ -9,8 +9,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/aimuzov/happ-cli/internal/profile"
-	"github.com/aimuzov/happ-cli/internal/store"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/profile"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/store"
 )
 
 func newSubCmd(deps *Deps) *cobra.Command {
@@ -107,7 +107,7 @@ func subListCmd(deps *Deps) *cobra.Command {
 		RunE: func(cmd *cobra.Command, args []string) error {
 			subs := deps.Store.Subscriptions()
 			if len(subs) == 0 {
-				fmt.Println("No subscriptions. Add one with 'happ sub add <url>'.")
+				fmt.Println("No subscriptions. Add one with 'ghx sub add <url>'.")
 				return nil
 			}
 			tw := tabwriter.NewWriter(os.Stdout, 0, 2, 2, ' ', 0)

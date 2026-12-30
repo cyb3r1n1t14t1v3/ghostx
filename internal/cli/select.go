@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/aimuzov/happ-cli/internal/link"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/link"
 )
 
 // selectServer picks a server from the list by selector:

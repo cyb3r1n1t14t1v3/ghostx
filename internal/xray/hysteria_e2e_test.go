@@ -22,7 +22,7 @@ import (
 
 	"golang.org/x/net/proxy"
 
-	"github.com/aimuzov/happ-cli/internal/link"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/link"
 )
 
 // freeUDPPort returns a UDP port that is free at the time of the call, so the

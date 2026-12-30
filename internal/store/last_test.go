@@ -3,7 +3,7 @@ package store
 import (
 	"testing"
 
-	"github.com/aimuzov/happ-cli/internal/link"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/link"
 )
 
 func TestLastUsedNextServer(t *testing.T) {

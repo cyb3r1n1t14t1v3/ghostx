@@ -6,8 +6,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/aimuzov/happ-cli/internal/link"
-	"github.com/aimuzov/happ-cli/internal/store"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/link"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/store"
 )
 
 func TestServerTagsCarryTagAndProtocol(t *testing.T) {

@@ -11,9 +11,9 @@ import (
 
 	"github.com/mattn/go-isatty"
 
-	"github.com/aimuzov/happ-cli/internal/link"
-	"github.com/aimuzov/happ-cli/internal/store"
-	"github.com/aimuzov/happ-cli/internal/xray"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/link"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/store"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/xray"
 )
 
 // Default local proxy ports, shared with the connect command's flag defaults.
@@ -75,7 +75,7 @@ func supportedServerChoices(servers []*link.Server) []serverChoice {
 	return out
 }
 
-// buildSudoArgs builds the argv for re-executing happ under sudo as the
+// buildSudoArgs builds the argv for re-executing ghx under sudo as the
 // equivalent non-interactive connect command. argv[0] is "sudo".
 func buildSudoArgs(self, home, subName string, idx int, m method) []string {
 	args := []string{"sudo", self, "connect", strconv.Itoa(idx + 1), "--mode", m.Mode}
@@ -105,7 +105,7 @@ func runInteractive(ctx context.Context, deps *Deps) error {
 
 func interactiveFlow(ctx context.Context, deps *Deps) error {
 	if !isatty.IsTerminal(os.Stdin.Fd()) && !isatty.IsCygwinTerminal(os.Stdin.Fd()) {
-		return fmt.Errorf("interactive mode requires a terminal; use 'happ connect' instead")
+		return fmt.Errorf("interactive mode requires a terminal; use 'ghx connect' instead")
 	}
 
 	sub, err := pickSubscription(deps.Store)
@@ -124,7 +124,7 @@ func interactiveFlow(ctx context.Context, deps *Deps) error {
 	if m.needsRoot() && os.Geteuid() != 0 {
 		self, err := os.Executable()
 		if err != nil {
-			return fmt.Errorf("locate happ binary for re-exec: %w", err)
+			return fmt.Errorf("locate ghx binary for re-exec: %w", err)
 		}
 		dir, err := storeDir()
 		if err != nil {
@@ -140,7 +140,7 @@ func interactiveFlow(ctx context.Context, deps *Deps) error {
 	return runProxy(ctx, srv, connectOpts{socksPort: defaultSocksPort, httpPort: defaultHTTPPort, systemProxy: m.SystemProxy, dnsProxy: true})
 }
 
-// reexecWithSudo replaces the current process with `sudo happ connect ...`.
+// reexecWithSudo replaces the current process with `sudo ghx connect ...`.
 // On success it never returns; on failure it returns the exec error.
 func reexecWithSudo(self, home, subName string, idx int, m method) error {
 	sudoPath, err := exec.LookPath("sudo")
@@ -155,7 +155,7 @@ func reexecWithSudo(self, home, subName string, idx int, m method) error {
 func pickSubscription(st Store) (store.SubEntry, error) {
 	subs := st.Subscriptions()
 	if len(subs) == 0 {
-		return store.SubEntry{}, fmt.Errorf("no subscriptions; add one with 'happ sub add <url>'")
+		return store.SubEntry{}, fmt.Errorf("no subscriptions; add one with 'ghx sub add <url>'")
 	}
 	if len(subs) == 1 {
 		return subs[0], nil

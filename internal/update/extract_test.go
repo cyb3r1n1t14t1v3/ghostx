@@ -64,20 +64,20 @@ func buildZip(t *testing.T, entries []archiveEntry) []byte {
 }
 
 func TestExtractTarGz(t *testing.T) {
-	binary := []byte("\x7fELF-new-happ-binary")
+	binary := []byte("\x7fELF-new-ghx-binary")
 	archive := buildTarGz(t, []archiveEntry{
-		{"happ-linux-amd64/README.md", []byte("decoy that must be ignored")},
-		{"happ-linux-amd64/LICENSE", []byte("another decoy")},
-		{"happ-linux-amd64/happ", binary},
-		{"happ-linux-amd64/extra", []byte("after the binary")},
+		{"ghx-linux-amd64/README.md", []byte("decoy that must be ignored")},
+		{"ghx-linux-amd64/LICENSE", []byte("another decoy")},
+		{"ghx-linux-amd64/ghx", binary},
+		{"ghx-linux-amd64/extra", []byte("after the binary")},
 	})
 	archivePath := filepath.Join(t.TempDir(), "asset.tar.gz")
 	if err := os.WriteFile(archivePath, archive, 0o600); err != nil {
 		t.Fatal(err)
 	}
 
-	dest := filepath.Join(t.TempDir(), "happ.new")
-	if err := extractBinary(archivePath, "happ-linux-amd64.tar.gz", dest); err != nil {
+	dest := filepath.Join(t.TempDir(), "ghx.new")
+	if err := extractBinary(archivePath, "ghx-linux-amd64.tar.gz", dest); err != nil {
 		t.Fatalf("extractBinary: %v", err)
 	}
 	got, err := os.ReadFile(dest)
@@ -90,18 +90,18 @@ func TestExtractTarGz(t *testing.T) {
 }
 
 func TestExtractZip(t *testing.T) {
-	binary := []byte("MZ-windows-happ-binary")
+	binary := []byte("MZ-windows-ghx-binary")
 	archive := buildZip(t, []archiveEntry{
-		{"happ-windows-amd64/README.md", []byte("decoy")},
-		{"happ-windows-amd64/happ.exe", binary},
+		{"ghx-windows-amd64/README.md", []byte("decoy")},
+		{"ghx-windows-amd64/ghx.exe", binary},
 	})
 	archivePath := filepath.Join(t.TempDir(), "asset.zip")
 	if err := os.WriteFile(archivePath, archive, 0o600); err != nil {
 		t.Fatal(err)
 	}
 
-	dest := filepath.Join(t.TempDir(), "happ.exe.new")
-	if err := extractBinary(archivePath, "happ-windows-amd64.zip", dest); err != nil {
+	dest := filepath.Join(t.TempDir(), "ghx.exe.new")
+	if err := extractBinary(archivePath, "ghx-windows-amd64.zip", dest); err != nil {
 		t.Fatalf("extractBinary: %v", err)
 	}
 	got, err := os.ReadFile(dest)
@@ -115,15 +115,15 @@ func TestExtractZip(t *testing.T) {
 
 func TestExtractMissingBinary(t *testing.T) {
 	archive := buildTarGz(t, []archiveEntry{
-		{"happ-test/README.md", []byte("no binary here")},
+		{"ghx-test/README.md", []byte("no binary here")},
 	})
 	archivePath := filepath.Join(t.TempDir(), "asset.tar.gz")
 	if err := os.WriteFile(archivePath, archive, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	dest := filepath.Join(t.TempDir(), "happ.new")
-	if err := extractBinary(archivePath, "happ-test.tar.gz", dest); err == nil {
-		t.Fatal("extractBinary without a happ entry = nil error, want error")
+	dest := filepath.Join(t.TempDir(), "ghx.new")
+	if err := extractBinary(archivePath, "ghx-test.tar.gz", dest); err == nil {
+		t.Fatal("extractBinary without a ghx entry = nil error, want error")
 	}
 	if _, err := os.Stat(dest); !os.IsNotExist(err) {
 		t.Errorf("extraction failure left %s behind", dest)

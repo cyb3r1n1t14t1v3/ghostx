@@ -33,14 +33,14 @@ func assetServer(t *testing.T, name string, archive []byte, badSum bool) *httpte
 	}))
 }
 
-// fakeInstall lays out a temp directory containing an old happ binary.
+// fakeInstall lays out a temp directory containing an old ghx binary.
 func fakeInstall(t *testing.T) string {
 	t.Helper()
 	dir, err := filepath.EvalSymlinks(t.TempDir())
 	if err != nil {
 		t.Fatalf("resolve temp dir: %v", err)
 	}
-	exe := filepath.Join(dir, "happ")
+	exe := filepath.Join(dir, "ghx")
 	if err := os.WriteFile(exe, []byte("old binary contents"), 0o644); err != nil {
 		t.Fatalf("write fake binary: %v", err)
 	}
@@ -49,7 +49,7 @@ func fakeInstall(t *testing.T) string {
 
 func tempLeftovers(t *testing.T, dir string) []string {
 	t.Helper()
-	matches, err := filepath.Glob(filepath.Join(dir, ".happ-archive-*"))
+	matches, err := filepath.Glob(filepath.Join(dir, ".ghx-archive-*"))
 	if err != nil {
 		t.Fatalf("glob: %v", err)
 	}
@@ -57,11 +57,11 @@ func tempLeftovers(t *testing.T, dir string) []string {
 }
 
 func TestInstallReplacesBinary(t *testing.T) {
-	const assetName = "happ-linux-amd64.tar.gz"
+	const assetName = "ghx-linux-amd64.tar.gz"
 	binary := []byte("new binary contents")
 	archive := buildTarGz(t, []archiveEntry{
-		{"happ-linux-amd64/README.md", []byte("decoy")},
-		{"happ-linux-amd64/happ", binary},
+		{"ghx-linux-amd64/README.md", []byte("decoy")},
+		{"ghx-linux-amd64/ghx", binary},
 	})
 
 	srv := assetServer(t, assetName, archive, false)
@@ -116,9 +116,9 @@ func TestInstallReplacesBinary(t *testing.T) {
 }
 
 func TestInstallChecksumMismatchKeepsOriginal(t *testing.T) {
-	const assetName = "happ-linux-amd64.tar.gz"
+	const assetName = "ghx-linux-amd64.tar.gz"
 	archive := buildTarGz(t, []archiveEntry{
-		{"happ-linux-amd64/happ", []byte("attacker-controlled binary")},
+		{"ghx-linux-amd64/ghx", []byte("attacker-controlled binary")},
 	})
 	srv := assetServer(t, assetName, archive, true)
 	defer srv.Close()
@@ -161,9 +161,9 @@ func TestInstallChecksumMismatchKeepsOriginal(t *testing.T) {
 }
 
 func TestInstallMissingChecksumKeepsOriginal(t *testing.T) {
-	const assetName = "happ-linux-amd64.tar.gz"
+	const assetName = "ghx-linux-amd64.tar.gz"
 	archive := buildTarGz(t, []archiveEntry{
-		{"happ-linux-amd64/happ", []byte("new")},
+		{"ghx-linux-amd64/ghx", []byte("new")},
 	})
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/"+assetName {
@@ -198,7 +198,7 @@ func TestInstallUnwritableTarget(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	exe := filepath.Join(dir, "happ")
+	exe := filepath.Join(dir, "ghx")
 	if err := os.WriteFile(exe, []byte("old"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -208,7 +208,7 @@ func TestInstallUnwritableTarget(t *testing.T) {
 	defer os.Chmod(dir, 0o700)
 
 	c := &Client{}
-	asset := &Asset{Name: "happ-linux-amd64.tar.gz", URL: "https://example.com/x.tar.gz"}
+	asset := &Asset{Name: "ghx-linux-amd64.tar.gz", URL: "https://example.com/x.tar.gz"}
 	_, err = Install(context.Background(), c, asset, exe)
 	if err == nil {
 		t.Fatal("Install into a read-only directory = nil error, want error")

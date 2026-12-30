@@ -1,4 +1,4 @@
-module github.com/aimuzov/happ-cli
+module github.com/cyb3r1n1t14t1v3/ghostx
 
 go 1.26.4
 

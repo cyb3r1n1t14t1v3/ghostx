@@ -12,17 +12,17 @@ import (
 
 // updateAssets mirrors the assets published by the release workflow.
 var updateAssets = []string{
-	"happ-linux-amd64.tar.gz",
-	"happ-linux-arm64.tar.gz",
-	"happ-linux-armv5.tar.gz",
-	"happ-linux-armv6.tar.gz",
-	"happ-linux-armv7.tar.gz",
-	"happ-linux-mips.tar.gz",
-	"happ-linux-mipsle.tar.gz",
-	"happ-darwin-amd64.tar.gz",
-	"happ-darwin-arm64.tar.gz",
-	"happ-windows-amd64.zip",
-	"happ-windows-386.zip",
+	"ghx-linux-amd64.tar.gz",
+	"ghx-linux-arm64.tar.gz",
+	"ghx-linux-armv5.tar.gz",
+	"ghx-linux-armv6.tar.gz",
+	"ghx-linux-armv7.tar.gz",
+	"ghx-linux-mips.tar.gz",
+	"ghx-linux-mipsle.tar.gz",
+	"ghx-darwin-amd64.tar.gz",
+	"ghx-darwin-arm64.tar.gz",
+	"ghx-windows-amd64.zip",
+	"ghx-windows-386.zip",
 }
 
 // updateAPIServer fakes the GitHub "latest release" endpoint and counts asset
@@ -80,11 +80,11 @@ func TestUpdateCheckReportsVersions(t *testing.T) {
 	srv, downloads := updateAPIServer(t, "v0.2.0")
 	defer srv.Close()
 
-	out, err := runUpdateCmdForTest(t, "v0.1.0", srv.URL, "--check", "--repo", "GenkaOk/happ-cli")
+	out, err := runUpdateCmdForTest(t, "v0.1.0", srv.URL, "--check", "--repo", "GenkaOk/ghostx")
 	if err != nil {
 		t.Fatalf("update --check: %v", err)
 	}
-	for _, want := range []string{"current: v0.1.0", "latest:  v0.2.0", "update available: v0.2.0 (happ-"} {
+	for _, want := range []string{"current: v0.1.0", "latest:  v0.2.0", "update available: v0.2.0 (ghx-"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("output missing %q:\n%s", want, out)
 		}
@@ -98,7 +98,7 @@ func TestUpdateCheckAlreadyUpToDate(t *testing.T) {
 	srv, downloads := updateAPIServer(t, "v0.2.0")
 	defer srv.Close()
 
-	out, err := runUpdateCmdForTest(t, "v0.2.0", srv.URL, "--check", "--repo", "GenkaOk/happ-cli")
+	out, err := runUpdateCmdForTest(t, "v0.2.0", srv.URL, "--check", "--repo", "GenkaOk/ghostx")
 	if err != nil {
 		t.Fatalf("update --check: %v", err)
 	}
@@ -117,7 +117,7 @@ func TestUpdateCheckCurrentIsNewer(t *testing.T) {
 	srv, _ := updateAPIServer(t, "v0.2.0")
 	defer srv.Close()
 
-	out, err := runUpdateCmdForTest(t, "v0.3.0", srv.URL, "--check", "--repo", "GenkaOk/happ-cli")
+	out, err := runUpdateCmdForTest(t, "v0.3.0", srv.URL, "--check", "--repo", "GenkaOk/ghostx")
 	if err != nil {
 		t.Fatalf("update --check: %v", err)
 	}
@@ -130,7 +130,7 @@ func TestUpdateCheckDevBuild(t *testing.T) {
 	srv, downloads := updateAPIServer(t, "v0.2.0")
 	defer srv.Close()
 
-	out, err := runUpdateCmdForTest(t, "dev", srv.URL, "--check", "--repo", "GenkaOk/happ-cli")
+	out, err := runUpdateCmdForTest(t, "dev", srv.URL, "--check", "--repo", "GenkaOk/ghostx")
 	if err != nil {
 		t.Fatalf("update --check on dev build: %v", err)
 	}
@@ -149,7 +149,7 @@ func TestUpdateDevBuildRefusesWithoutForce(t *testing.T) {
 	srv, _ := updateAPIServer(t, "v0.2.0")
 	defer srv.Close()
 
-	_, err := runUpdateCmdForTest(t, "dev", srv.URL, "--check=false", "--repo", "GenkaOk/happ-cli")
+	_, err := runUpdateCmdForTest(t, "dev", srv.URL, "--check=false", "--repo", "GenkaOk/ghostx")
 	if err == nil {
 		t.Fatal("dev build install = nil error, want a --force hint")
 	}
@@ -164,7 +164,7 @@ func TestUpdateNetworkErrorIsActionable(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	_, err := runUpdateCmdForTest(t, "v0.1.0", srv.URL, "--check", "--repo", "GenkaOk/happ-cli")
+	_, err := runUpdateCmdForTest(t, "v0.1.0", srv.URL, "--check", "--repo", "GenkaOk/ghostx")
 	if err == nil {
 		t.Fatal("403 from GitHub = nil error, want a rate-limit hint")
 	}

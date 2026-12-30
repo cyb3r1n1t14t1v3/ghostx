@@ -12,15 +12,15 @@ import (
 
 	"github.com/xjasonlyu/tun2socks/v2/engine"
 
-	"github.com/aimuzov/happ-cli/internal/firewall"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/firewall"
 )
 
 // defaultTunName is the Linux interface name. Linux allows descriptive names
 // (up to IFNAMSIZ-1 characters), so one name is reused and cleaned up on start.
-func defaultTunName() string { return "thapp" }
+func defaultTunName() string { return "tghx" }
 
 const (
-	happTable = "100" // dedicated routing table for happ-cli routes
+	tunTable = "100" // dedicated routing table for ghostx routes
 
 	// tunnelRulePref is the explicit priority of the "send everything to table
 	// 100" rule. It sits after the LAN-preservation rules (90..) and before the
@@ -160,14 +160,14 @@ func Start(opts Options) (*Tunnel, error) {
 		t.teardown = append(t.teardown, func() { _ = run(delArgs[0], delArgs[1:]...) })
 	}
 
-	// Use a dedicated routing table so happ routes never conflict with
+	// Use a dedicated routing table so ghx routes never conflict with
 	// other software (WireGuard, OpenVPN, system routes). The explicit pref
 	// keeps this after the LAN rules and makes duplicate installs impossible.
-	if err := run("ip", "rule", "add", "from", "all", "table", happTable, "pref", tunnelRulePref); err != nil {
+	if err := run("ip", "rule", "add", "from", "all", "table", tunTable, "pref", tunnelRulePref); err != nil {
 		return rollback(fmt.Errorf("add routing rule: %w", err))
 	}
 	t.teardown = append(t.teardown, func() {
-		_ = run("ip", "rule", "del", "from", "all", "table", happTable, "pref", tunnelRulePref)
+		_ = run("ip", "rule", "del", "from", "all", "table", tunTable, "pref", tunnelRulePref)
 	})
 
 	// Allow forwarded traffic through the TUN device.
@@ -182,9 +182,9 @@ func Start(opts Options) (*Tunnel, error) {
 	for _, h := range hops {
 		var addErr error
 		if h.gateway != "" {
-			addErr = run("ip", "route", "add", h.ip+"/32", "via", h.gateway, "table", happTable)
+			addErr = run("ip", "route", "add", h.ip+"/32", "via", h.gateway, "table", tunTable)
 		} else {
-			addErr = run("ip", "route", "add", h.ip+"/32", "dev", h.iface, "table", happTable)
+			addErr = run("ip", "route", "add", h.ip+"/32", "dev", h.iface, "table", tunTable)
 		}
 		if addErr != nil {
 			return rollback(fmt.Errorf("pin server route %s: %w", h.ip, addErr))
@@ -193,23 +193,23 @@ func Start(opts Options) (*Tunnel, error) {
 
 	// The default gateway itself must stay reachable from table 100.
 	if defGW != "" && defIface != "" {
-		_ = run("ip", "route", "add", defGW+"/32", "dev", defIface, "table", happTable)
+		_ = run("ip", "route", "add", defGW+"/32", "dev", defIface, "table", tunTable)
 	}
 
 	// Override the default route with two /1 routes scoped to the TUN device.
 	for _, cidr := range []string{"0.0.0.0/1", "128.0.0.0/1"} {
-		if err := run("ip", "route", "add", cidr, "dev", opts.TunName, "table", happTable); err != nil {
+		if err := run("ip", "route", "add", cidr, "dev", opts.TunName, "table", tunTable); err != nil {
 			return rollback(fmt.Errorf("install default override %s: %w", cidr, err))
 		}
 	}
 
 	// Block global IPv6 in table 100.
 	for _, cidr := range []string{"::/1", "8000::/1"} {
-		_ = run("ip", "-6", "route", "add", cidr, "dev", "lo", "table", happTable)
+		_ = run("ip", "-6", "route", "add", cidr, "dev", "lo", "table", tunTable)
 	}
 
 	// Cleanup: flush the entire table.
-	t.teardown = append(t.teardown, func() { _ = run("ip", "route", "flush", "table", happTable) })
+	t.teardown = append(t.teardown, func() { _ = run("ip", "route", "flush", "table", tunTable) })
 
 	return t, nil
 }
@@ -226,7 +226,7 @@ func (t *Tunnel) Close() error {
 	return nil
 }
 
-// cleanupStaleTun removes leftover happ routes and TUN device from a previous
+// cleanupStaleTun removes leftover ghx routes and TUN device from a previous
 // crash (SIGKILL). It handles state left by both this version (explicit tunnel
 // pref, LAN rules at 90..97, fwmark rule at 80, network exclusion rules at
 // 85..89) and older versions (un-prioritised rule and local-subnet routes
@@ -235,7 +235,7 @@ func cleanupStaleTun(iface string) {
 	// Older versions installed "from all table 100" with no pref; there may be
 	// more than one. Delete until it fails, with a bounded loop.
 	for i := 0; i < 8; i++ {
-		if err := run("ip", "rule", "del", "from", "all", "table", happTable); err != nil {
+		if err := run("ip", "rule", "del", "from", "all", "table", tunTable); err != nil {
 			break
 		}
 	}
@@ -257,7 +257,7 @@ func cleanupStaleTun(iface string) {
 			}
 		}
 	}
-	_ = run("ip", "route", "flush", "table", happTable)
+	_ = run("ip", "route", "flush", "table", tunTable)
 	_ = run("ip", "link", "del", iface)
 }
 

@@ -1,4 +1,4 @@
-// Package cli implements the happ command-line interface.
+// Package cli implements the ghx command-line interface.
 package cli
 
 import (
@@ -7,18 +7,18 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/aimuzov/happ-cli/internal/store"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/store"
 )
 
 var homeDir string
 
-// appVersion is the version of the running binary. cmd/happ sets it at build
-// time via -ldflags "-X main.version=..."; it is reported by `happ --version`
+// appVersion is the version of the running binary. cmd/ghx sets it at build
+// time via -ldflags "-X main.version=..."; it is reported by `ghx --version`
 // and used by the self-updater.
 var appVersion = "dev"
 
 // Execute runs the root command with the given context (cancelled on SIGINT).
-// version is reported by `happ --version` / `happ version`.
+// version is reported by `ghx --version` / `ghx version`.
 func Execute(ctx context.Context, version string) error {
 	return ExecuteArgs(ctx, version, nil)
 }
@@ -48,9 +48,9 @@ func ExecuteArgs(ctx context.Context, version string, args []string) error {
 func newRootCmd(version string, deps *Deps) *cobra.Command {
 	var interactive bool
 	root := &cobra.Command{
-		Use:   "happ",
+		Use:   "ghx",
 		Short: "HAPP-compatible terminal VPN client",
-		Long: "happ is a terminal VPN client compatible with HAPP subscription profiles.\n" +
+		Long: "ghx is a terminal VPN client compatible with HAPP subscription profiles.\n" +
 			"It fetches a subscription, parses its share links (VLESS/VMess/Trojan/Shadowsocks),\n" +
 			"and connects through an embedded xray-core, either as a local proxy or a full TUN tunnel.",
 		Version:       version,
@@ -64,7 +64,7 @@ func newRootCmd(version string, deps *Deps) *cobra.Command {
 		},
 	}
 	root.Flags().BoolVarP(&interactive, "interactive", "i", false, "interactively pick server and method, elevating via sudo as needed")
-	root.PersistentFlags().StringVar(&homeDir, "home", "", "config directory (default: per-user config dir + /happ-cli)")
+	root.PersistentFlags().StringVar(&homeDir, "home", "", "config directory (default: per-user config dir + /ghostx)")
 	root.AddCommand(
 		newSubCmd(deps),
 		newListCmd(deps),
@@ -101,7 +101,7 @@ func resolveSub(st Store, name string) (store.SubEntry, error) {
 		name = st.Active()
 	}
 	if name == "" {
-		return store.SubEntry{}, fmt.Errorf("no subscription specified and none is active; add one with 'happ sub add <url>'")
+		return store.SubEntry{}, fmt.Errorf("no subscription specified and none is active; add one with 'ghx sub add <url>'")
 	}
 	sub, ok := st.Find(name)
 	if !ok {

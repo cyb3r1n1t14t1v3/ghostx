@@ -13,7 +13,7 @@ func TestUtunNameShape(t *testing.T) {
 			t.Errorf("%q should be accepted as a utun name", good)
 		}
 	}
-	for _, bad := range []string{"thapp", "utun", "utunx", "utun9x", "xutun9", ""} {
+	for _, bad := range []string{"tghx", "utun", "utunx", "utun9x", "xutun9", ""} {
 		if utunNameRe.MatchString(bad) {
 			t.Errorf("%q should be rejected as a utun name", bad)
 		}

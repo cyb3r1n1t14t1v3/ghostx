@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/aimuzov/happ-cli/internal/link"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/link"
 )
 
 // UserInfo is the parsed subscription-userinfo header: traffic counters and the

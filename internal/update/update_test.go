@@ -69,17 +69,17 @@ func TestIsDevVersion(t *testing.T) {
 
 // allAssets is every asset the release workflow publishes.
 var allAssets = []string{
-	"happ-linux-amd64.tar.gz",
-	"happ-linux-arm64.tar.gz",
-	"happ-linux-armv5.tar.gz",
-	"happ-linux-armv6.tar.gz",
-	"happ-linux-armv7.tar.gz",
-	"happ-linux-mips.tar.gz",
-	"happ-linux-mipsle.tar.gz",
-	"happ-darwin-amd64.tar.gz",
-	"happ-darwin-arm64.tar.gz",
-	"happ-windows-amd64.zip",
-	"happ-windows-386.zip",
+	"ghx-linux-amd64.tar.gz",
+	"ghx-linux-arm64.tar.gz",
+	"ghx-linux-armv5.tar.gz",
+	"ghx-linux-armv6.tar.gz",
+	"ghx-linux-armv7.tar.gz",
+	"ghx-linux-mips.tar.gz",
+	"ghx-linux-mipsle.tar.gz",
+	"ghx-darwin-amd64.tar.gz",
+	"ghx-darwin-arm64.tar.gz",
+	"ghx-windows-amd64.zip",
+	"ghx-windows-386.zip",
 }
 
 func testRelease() *Release {
@@ -102,19 +102,19 @@ func TestFindAsset(t *testing.T) {
 		goos, goarch, goarm string
 		want                string
 	}{
-		{"linux", "amd64", "", "happ-linux-amd64.tar.gz"},
-		{"linux", "arm64", "", "happ-linux-arm64.tar.gz"},
-		{"linux", "arm", "", "happ-linux-armv7.tar.gz"}, // empty GOARM means v7
-		{"linux", "arm", "5", "happ-linux-armv5.tar.gz"},
-		{"linux", "arm", "6", "happ-linux-armv6.tar.gz"},
-		{"linux", "arm", "7", "happ-linux-armv7.tar.gz"},
-		{"linux", "arm", "v7", "happ-linux-armv7.tar.gz"},
-		{"linux", "mips", "", "happ-linux-mips.tar.gz"},
-		{"linux", "mipsle", "", "happ-linux-mipsle.tar.gz"},
-		{"darwin", "amd64", "", "happ-darwin-amd64.tar.gz"},
-		{"darwin", "arm64", "", "happ-darwin-arm64.tar.gz"},
-		{"windows", "amd64", "", "happ-windows-amd64.zip"},
-		{"windows", "386", "", "happ-windows-386.zip"},
+		{"linux", "amd64", "", "ghx-linux-amd64.tar.gz"},
+		{"linux", "arm64", "", "ghx-linux-arm64.tar.gz"},
+		{"linux", "arm", "", "ghx-linux-armv7.tar.gz"}, // empty GOARM means v7
+		{"linux", "arm", "5", "ghx-linux-armv5.tar.gz"},
+		{"linux", "arm", "6", "ghx-linux-armv6.tar.gz"},
+		{"linux", "arm", "7", "ghx-linux-armv7.tar.gz"},
+		{"linux", "arm", "v7", "ghx-linux-armv7.tar.gz"},
+		{"linux", "mips", "", "ghx-linux-mips.tar.gz"},
+		{"linux", "mipsle", "", "ghx-linux-mipsle.tar.gz"},
+		{"darwin", "amd64", "", "ghx-darwin-amd64.tar.gz"},
+		{"darwin", "arm64", "", "ghx-darwin-arm64.tar.gz"},
+		{"windows", "amd64", "", "ghx-windows-amd64.zip"},
+		{"windows", "386", "", "ghx-windows-386.zip"},
 	}
 	for _, tt := range tests {
 		asset, err := c.FindAsset(rel, tt.goos, tt.goarch, tt.goarm)

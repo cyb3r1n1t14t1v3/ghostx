@@ -15,7 +15,7 @@ import (
 func TestParseChecksum(t *testing.T) {
 	const digest = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 
-	got, err := parseChecksum([]byte(digest + "  happ-linux-amd64.tar.gz\n"))
+	got, err := parseChecksum([]byte(digest + "  ghx-linux-amd64.tar.gz\n"))
 	if err != nil {
 		t.Fatalf("parseChecksum: %v", err)
 	}
@@ -59,9 +59,9 @@ func TestVerifyChecksum(t *testing.T) {
 		hits++
 		switch r.URL.Path {
 		case "/good.sha256":
-			w.Write([]byte(good + "  happ-linux-amd64.tar.gz\n"))
+			w.Write([]byte(good + "  ghx-linux-amd64.tar.gz\n"))
 		case "/bad.sha256":
-			w.Write([]byte(sha256Hex([]byte("something else")) + "  happ-linux-amd64.tar.gz\n"))
+			w.Write([]byte(sha256Hex([]byte("something else")) + "  ghx-linux-amd64.tar.gz\n"))
 		case "/empty.sha256":
 			w.Write([]byte("\n"))
 		default:
@@ -99,13 +99,13 @@ func TestVerifyChecksum(t *testing.T) {
 
 func TestDownloadRejectsPlainHTTP(t *testing.T) {
 	c := &Client{}
-	if err := c.checkURL("http://example.com/happ.tar.gz"); err == nil {
+	if err := c.checkURL("http://example.com/ghx.tar.gz"); err == nil {
 		t.Error("checkURL(http) = nil, want refusal without the test override")
 	}
-	if err := c.checkURL("https://example.com/happ.tar.gz"); err != nil {
+	if err := c.checkURL("https://example.com/ghx.tar.gz"); err != nil {
 		t.Errorf("checkURL(https) = %v, want nil", err)
 	}
-	if err := c.checkURL("ftp://example.com/happ.tar.gz"); err == nil {
+	if err := c.checkURL("ftp://example.com/ghx.tar.gz"); err == nil {
 		t.Error("checkURL(ftp) = nil, want refusal")
 	}
 }

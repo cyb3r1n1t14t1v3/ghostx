@@ -6,14 +6,14 @@ import (
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v2"
 
-	"github.com/aimuzov/happ-cli/internal/config"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/config"
 )
 
 func newConfigInitCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "config-init",
 		Short: "Write current defaults to config.yaml",
-		Long: "Create or overwrite ~/.config/happ-cli/config.yaml with the built-in\n" +
+		Long: "Create or overwrite ~/.config/ghostx/config.yaml with the built-in\n" +
 			"defaults. Edit the file to change defaults for future connect runs.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {

@@ -10,7 +10,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/aimuzov/happ-cli/internal/update"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/update"
 )
 
 // updateTimeout bounds one full check/download/install sequence.
@@ -24,7 +24,7 @@ const autoUpdateTimeout = 15 * time.Second
 // server; empty means https://api.github.com.
 var updateAPIBase string
 
-// updateOptions carries the `happ update` switches.
+// updateOptions carries the `ghx update` switches.
 type updateOptions struct {
 	repo  string
 	check bool
@@ -44,10 +44,10 @@ func newUpdateCmd() *cobra.Command {
 	var opts updateOptions
 	cmd := &cobra.Command{
 		Use:   "update",
-		Short: "Update happ to the latest GitHub release",
-		Long: "Check GitHub releases for a newer happ, verify the asset's SHA-256\n" +
+		Short: "Update ghx to the latest GitHub release",
+		Long: "Check GitHub releases for a newer ghx, verify the asset's SHA-256\n" +
 			"checksum, and replace the running binary in place.\n\n" +
-			"The previous binary is kept as <exe>.old. A running happ continues on the\n" +
+			"The previous binary is kept as <exe>.old. A running ghx continues on the\n" +
 			"old build until restarted, so restart the service after updating.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -83,7 +83,7 @@ func runUpdate(ctx context.Context, out io.Writer, current string, opts updateOp
 		if opts.check {
 			fmt.Fprintln(out, "note: development build; installing needs --force")
 		} else if !opts.force {
-			return fmt.Errorf("this build reports version %q, so happ cannot tell whether %s is newer; re-run 'happ update --force' to install it anyway", current, rel.Tag)
+			return fmt.Errorf("this build reports version %q, so ghx cannot tell whether %s is newer; re-run 'ghx update --force' to install it anyway", current, rel.Tag)
 		}
 	default:
 		cmp, err := update.CompareVersions(current, rel.Tag)

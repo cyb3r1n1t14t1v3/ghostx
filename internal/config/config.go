@@ -1,4 +1,4 @@
-// Package config manages happ-cli's YAML configuration file.
+// Package config manages ghostx's YAML configuration file.
 package config
 
 import (

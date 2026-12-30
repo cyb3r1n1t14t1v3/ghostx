@@ -31,7 +31,7 @@ func (d *ID) Headers() http.Header {
 }
 
 // Load reads the device identity from dir/device.json, or generates a new one
-// and persists it. dir is typically the happ-cli config directory.
+// and persists it. dir is typically the ghostx config directory.
 func Load(dir string) (*ID, error) {
 	path := filepath.Join(dir, "device.json")
 	data, err := os.ReadFile(path)
@@ -76,7 +76,7 @@ func newHWID() string {
 	if host == "" {
 		host = "unknown"
 	}
-	h := sha256.Sum256([]byte(host + "\x00happ-hwid"))
+	h := sha256.Sum256([]byte(host + "\x00ghostx-hwid"))
 	raw := hex.EncodeToString(h[:16]) // 32 hex chars
 	return fmt.Sprintf("%s-%s-%s-%s-%s",
 		raw[0:8], raw[8:12], raw[12:16], raw[16:20], raw[20:32])

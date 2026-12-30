@@ -31,7 +31,7 @@ import (
 const (
 	// DefaultRepo is the GitHub repository releases are published to. The old
 	// owner redirects, but the API/asset names are canonical here.
-	DefaultRepo = "GenkaOk/happ-cli"
+	DefaultRepo = "cyb3r1n1t14t1v3/ghostx"
 
 	// defaultAPIBase is the GitHub REST API root.
 	defaultAPIBase = "https://api.github.com"
@@ -118,7 +118,7 @@ func (c *Client) Latest(ctx context.Context) (*Release, error) {
 		return nil, fmt.Errorf("update: build request: %w", err)
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "happ-cli")
+	req.Header.Set("User-Agent", "ghostx")
 
 	resp, err := c.httpClient().Do(req)
 	if err != nil {
@@ -167,7 +167,7 @@ func assetName(goos, goarch, goarm string) (string, error) {
 	case "linux":
 		switch goarch {
 		case "amd64", "arm64":
-			return "happ-linux-" + goarch + ".tar.gz", nil
+			return "ghx-linux-" + goarch + ".tar.gz", nil
 		case "arm":
 			v := strings.TrimPrefix(strings.ToLower(strings.TrimSpace(goarm)), "v")
 			if v == "" {
@@ -176,17 +176,17 @@ func assetName(goos, goarch, goarm string) (string, error) {
 			if v != "5" && v != "6" && v != "7" {
 				return "", fmt.Errorf("update: unsupported platform linux/arm (GOARM=%q); supported: armv5, armv6, armv7", goarm)
 			}
-			return "happ-linux-armv" + v + ".tar.gz", nil
+			return "ghx-linux-armv" + v + ".tar.gz", nil
 		case "mips", "mipsle":
-			return "happ-linux-" + goarch + ".tar.gz", nil
+			return "ghx-linux-" + goarch + ".tar.gz", nil
 		}
 	case "darwin":
 		if goarch == "amd64" || goarch == "arm64" {
-			return "happ-darwin-" + goarch + ".tar.gz", nil
+			return "ghx-darwin-" + goarch + ".tar.gz", nil
 		}
 	case "windows":
 		if goarch == "amd64" || goarch == "386" {
-			return "happ-windows-" + goarch + ".zip", nil
+			return "ghx-windows-" + goarch + ".zip", nil
 		}
 	}
 	return "", fmt.Errorf("update: unsupported platform %s/%s: no release asset is built for it", goos, goarch)
@@ -355,7 +355,7 @@ func Install(ctx context.Context, c *Client, asset *Asset, exePath string) (bool
 
 	// A temp file in the executable's directory keeps the final rename on the
 	// same filesystem, so replacing a running binary is atomic.
-	tmp, err := os.CreateTemp(dir, ".happ-archive-*")
+	tmp, err := os.CreateTemp(dir, ".ghx-archive-*")
 	if err != nil {
 		return false, fmt.Errorf("update: target directory %s is not writable (%v); run as root (sudo) to update a system-wide install", dir, err)
 	}
@@ -404,7 +404,7 @@ func (c *Client) downloadTo(ctx context.Context, srcURL string, f *os.File) erro
 	if err != nil {
 		return fmt.Errorf("update: build request for %s: %w", srcURL, err)
 	}
-	req.Header.Set("User-Agent", "happ-cli")
+	req.Header.Set("User-Agent", "ghostx")
 
 	resp, err := c.httpClient().Do(req)
 	if err != nil {
@@ -437,7 +437,7 @@ func (c *Client) downloadLimited(ctx context.Context, srcURL string, limit int64
 	if err != nil {
 		return nil, fmt.Errorf("update: build request for %s: %w", srcURL, err)
 	}
-	req.Header.Set("User-Agent", "happ-cli")
+	req.Header.Set("User-Agent", "ghostx")
 
 	resp, err := c.httpClient().Do(req)
 	if err != nil {
@@ -536,14 +536,14 @@ func fileSHA256(p string) (string, error) {
 	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
-// isBinaryName reports whether an archive entry is the happ binary. Both
-// release archives nest it one level down as happ-<name>/happ[.exe].
+// isBinaryName reports whether an archive entry is the ghx binary. Both
+// release archives nest it one level down as ghx-<name>/ghx[.exe].
 func isBinaryName(name string) bool {
 	base := path.Base(filepath.ToSlash(name))
-	return base == "happ" || base == "happ.exe"
+	return base == "ghx" || base == "ghx.exe"
 }
 
-// extractBinary extracts the first happ entry of archive into destPath. The
+// extractBinary extracts the first ghx entry of archive into destPath. The
 // asset name picks the format: .zip for Windows, .tar.gz otherwise.
 func extractBinary(archivePath, assetName, destPath string) error {
 	if strings.HasSuffix(strings.ToLower(assetName), ".zip") {
@@ -582,7 +582,7 @@ func extractTarGz(archivePath, destPath string) error {
 		}
 		return writeExtracted(io.LimitReader(tr, maxDownloadSize+1), destPath)
 	}
-	return errors.New("update: archive does not contain a happ binary")
+	return errors.New("update: archive does not contain a ghx binary")
 }
 
 func extractZip(archivePath, destPath string) error {
@@ -604,7 +604,7 @@ func extractZip(archivePath, destPath string) error {
 		rc.Close()
 		return err
 	}
-	return errors.New("update: archive does not contain a happ binary")
+	return errors.New("update: archive does not contain a ghx binary")
 }
 
 func writeExtracted(r io.Reader, destPath string) error {
