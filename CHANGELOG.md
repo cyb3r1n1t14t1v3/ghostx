@@ -1,0 +1,57 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-30
+
+First release of ghostx — a fork of happ-cli, rebuilt around a headless daemon
+with interactive and web front-ends.
+
+### Added
+
+- Renamed the project to **ghostx** (module `github.com/cyb3r1n1t14t1v3/ghostx`,
+  binary `ghx`, config dir `~/.config/ghostx`).
+- Headless daemon (`ghx serve`) with a localhost-only HTTP/WebSocket API
+  (bearer-token auth): status, start/stop, profiles, servers, connections,
+  traffic, rules, apps, totals, logs.
+- Web UI dashboard (Metacubexd-style, embedded static assets) served by the
+  daemon on `127.0.0.1:8080` by default; token generated and persisted on
+  first run.
+- Interactive bubbletea TUI (`ghx`): profile picker, live traffic graphs
+  (5m / 1h / 24h windows), connection list with process attribution, routing
+  rules editor, settings (EN/RU language, light/dark theme, vim keys).
+- Per-profile routing rules: `all` / `only` / `exclude` by process name or UID,
+  enforced with iptables mark chains (`GHOSTX_APPS`, `GHOSTX_KS`) and optional
+  kill switch.
+- SOCKS accounting proxy in front of xray: per-connection byte accounting and
+  peer-process attribution from the daemon's own connections.
+- Traffic history store with session totals, per-profile totals and monthly
+  totals (`ghx status`).
+- systemd service integration: `ghx service install|uninstall|status|logs`.
+- Subscription auto-update for active sessions (`auto-update` config).
+- CLI commands: `ghx add`, `ghx start`, `ghx stop`, `ghx status`, `ghx apps`,
+  `ghx rules show|set`.
+- Rotated file logging (`~/.local/state/ghostx/ghostx.log`) plus `ghx service logs`.
+- Release tooling: goreleaser config and CI workflow producing `ghx`/`ghostx`
+  binaries for linux/darwin/windows across amd64/arm64/armv5-7/mips.
+
+### Changed
+
+- Connectivity health checks (`ghx connect` pre-checks) tolerate slow tunnels:
+  per-attempt cap raised 3s → 10s, daemon readiness gate 15s → 30s.
+- xray DNS config accepts multiple DoH resolvers.
+
+### Fixed
+
+- SOCKS accounting proxy now performs a proper SOCKS5 greeting with the
+  upstream xray and no longer duplicates the address-type byte, which made
+  xray reject proxied connections.
+- `ghx add` no longer depends on removed helpers; single share links are stored
+  in a `manual` profile.
+
+[Unreleased]: https://github.com/cyb3r1n1t14t1v3/ghostx/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/cyb3r1n1t14t1v3/ghostx/releases/tag/v0.1.0

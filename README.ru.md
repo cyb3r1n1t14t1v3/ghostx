@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/banner.png" alt="happ-cli" width="800" />
+  <img src="assets/banner.png" alt="ghostx" width="800" />
 </p>
 
-# happ-cli
+# ghostx
 
 [English](README.md) | **Русский**
 
@@ -17,9 +17,17 @@
 
 ## Возможности
 
-| | happ-cli | Другие HAPP-клиенты |
+| | ghostx | Другие HAPP-клиенты |
 |---|:---:|:---:|
 | Единый бинарник без зависимостей | ✅ | ❌ |
+| Интерактивный TUI (графики трафика, профили, маршрутизация) | ✅ | ❌ |
+| Веб-интерфейс (localhost, авторизация по токену) | ✅ | ❌ |
+| Фоновый демон + systemd-сервис | ✅ | ❌ |
+| Маршрутизация по приложениям (all / only / exclude) | ✅ | ❌ |
+| Kill switch | ✅ | ❌ |
+| История трафика и месячные лимиты (окна 5м / 1ч / 24ч) | ✅ | ❌ |
+| Список соединений с определением процесса | ✅ | ❌ |
+| Автообновление подписки | ✅ | ❌ |
 | JSON-подписки (Incy-формат) | ✅ | ❌ |
 | Системный TUN VPN | ✅ | ❌ (только прокси) |
 | TUN-direct (ICMP/ping работает) | ✅ | ❌ |
@@ -28,6 +36,7 @@
 | Health-чеки с отслеживанием серверов | ✅ | ❌ |
 | YAML-конфиг | ✅ | ❌ |
 | Защита от DNS-утечек (опционально) | ✅ | ❌ |
+| Интерфейс EN / RU, светлая и тёмная темы | ✅ | ❌ |
 
 ## Поддерживаемые протоколы
 
@@ -72,21 +81,21 @@ base64 или JSON ──► link.Parse / json.go ──► []link.Server
 
 Готовые бинарники публикуются в GitHub Releases. Ставятся через
 [mise](https://mise.jdx.dev) — без установки Go. Внутри архива бинарник называется
-`happ` (не `happ-cli`), поэтому укажи `exe=happ`:
+`ghx` (не `happ-cli`), поэтому укажи `exe=happ`:
 
 ```sh
-mise use -g "github:aimuzov/happ-cli[exe=happ]@latest"
+mise use -g "github:cyb3r1n1t14t1v3/ghostx[exe=ghx]@latest"
 ```
 
 или зафиксировать в `mise.toml`:
 
 ```toml
 [tools]
-"github:aimuzov/happ-cli" = { version = "latest", exe = "happ" }
+"github:cyb3r1n1t14t1v3/ghostx" = { version = "latest", exe = "ghx" }
 ```
 
 Бэкенд `ubi` работает так же и с теми же релизами, если он тебе привычнее:
-`ubi:aimuzov/happ-cli[exe=happ]`.
+`ubi:cyb3r1n1t14t1v3/ghostx[exe=ghx]`.
 
 > При частых установках задай `MISE_GITHUB_TOKEN` (или `GITHUB_TOKEN`), чтобы не
 > упереться в лимиты GitHub API.
@@ -94,35 +103,35 @@ mise use -g "github:aimuzov/happ-cli[exe=happ]@latest"
 ### Ручная загрузка
 
 Скачай архив под свою ОС/архитектуру со страницы
-[Releases](https://github.com/aimuzov/happ-cli/releases), распакуй и положи
-бинарник `happ` в `PATH`.
+[Releases](https://github.com/cyb3r1n1t14t1v3/ghostx/releases), распакуй и положи
+бинарник `ghx` в `PATH`.
 
 | Система | Архитектура | Скачать |
 |---------|-------------|---------|
-| **Linux** | amd64 | [`happ-linux-amd64.tar.gz`](https://github.com/aimuzov/happ-cli/releases/latest/download/happ-linux-amd64.tar.gz) |
-| | arm64 | [`happ-linux-arm64.tar.gz`](https://github.com/aimuzov/happ-cli/releases/latest/download/happ-linux-arm64.tar.gz) |
-| | armv5 | [`happ-linux-armv5.tar.gz`](https://github.com/aimuzov/happ-cli/releases/latest/download/happ-linux-armv5.tar.gz) |
-| | armv6 | [`happ-linux-armv6.tar.gz`](https://github.com/aimuzov/happ-cli/releases/latest/download/happ-linux-armv6.tar.gz) |
-| | armv7 | [`happ-linux-armv7.tar.gz`](https://github.com/aimuzov/happ-cli/releases/latest/download/happ-linux-armv7.tar.gz) |
-| | mips (softfloat) | [`happ-linux-mips.tar.gz`](https://github.com/aimuzov/happ-cli/releases/latest/download/happ-linux-mips.tar.gz) |
-| | mipsle (softfloat) | [`happ-linux-mipsle.tar.gz`](https://github.com/aimuzov/happ-cli/releases/latest/download/happ-linux-mipsle.tar.gz) |
-| **macOS** | amd64 (Intel) | [`happ-darwin-amd64.tar.gz`](https://github.com/aimuzov/happ-cli/releases/latest/download/happ-darwin-amd64.tar.gz) |
-| | arm64 (Apple Silicon) | [`happ-darwin-arm64.tar.gz`](https://github.com/aimuzov/happ-cli/releases/latest/download/happ-darwin-arm64.tar.gz) |
-| **Windows** | amd64 | [`happ-windows-amd64.zip`](https://github.com/aimuzov/happ-cli/releases/latest/download/happ-windows-amd64.zip) |
-| | 386 | [`happ-windows-386.zip`](https://github.com/aimuzov/happ-cli/releases/latest/download/happ-windows-386.zip) |
+| **Linux** | amd64 | [`ghx-linux-amd64.tar.gz`](https://github.com/cyb3r1n1t14t1v3/ghostx/releases/latest/download/ghx-linux-amd64.tar.gz) |
+| | arm64 | [`ghx-linux-arm64.tar.gz`](https://github.com/cyb3r1n1t14t1v3/ghostx/releases/latest/download/ghx-linux-arm64.tar.gz) |
+| | armv5 | [`ghx-linux-armv5.tar.gz`](https://github.com/cyb3r1n1t14t1v3/ghostx/releases/latest/download/ghx-linux-armv5.tar.gz) |
+| | armv6 | [`ghx-linux-armv6.tar.gz`](https://github.com/cyb3r1n1t14t1v3/ghostx/releases/latest/download/ghx-linux-armv6.tar.gz) |
+| | armv7 | [`ghx-linux-armv7.tar.gz`](https://github.com/cyb3r1n1t14t1v3/ghostx/releases/latest/download/ghx-linux-armv7.tar.gz) |
+| | mips (softfloat) | [`ghx-linux-mips.tar.gz`](https://github.com/cyb3r1n1t14t1v3/ghostx/releases/latest/download/ghx-linux-mips.tar.gz) |
+| | mipsle (softfloat) | [`ghx-linux-mipsle.tar.gz`](https://github.com/cyb3r1n1t14t1v3/ghostx/releases/latest/download/ghx-linux-mipsle.tar.gz) |
+| **macOS** | amd64 (Intel) | [`ghx-darwin-amd64.tar.gz`](https://github.com/cyb3r1n1t14t1v3/ghostx/releases/latest/download/ghx-darwin-amd64.tar.gz) |
+| | arm64 (Apple Silicon) | [`ghx-darwin-arm64.tar.gz`](https://github.com/cyb3r1n1t14t1v3/ghostx/releases/latest/download/ghx-darwin-arm64.tar.gz) |
+| **Windows** | amd64 | [`ghx-windows-amd64.zip`](https://github.com/cyb3r1n1t14t1v3/ghostx/releases/latest/download/ghx-windows-amd64.zip) |
+| | 386 | [`ghx-windows-386.zip`](https://github.com/cyb3r1n1t14t1v3/ghostx/releases/latest/download/ghx-windows-386.zip) |
 
 ### Из исходников
 
 ```sh
-git clone https://github.com/aimuzov/happ-cli
-cd happ-cli
-go build -o happ ./cmd/happ/   # нужен Go 1.26+
+git clone https://github.com/cyb3r1n1t14t1v3/ghostx
+cd ghostx
+go build -o ghx ./cmd/ghostx/   # нужен Go 1.26+
 ```
 
-Полученный бинарник `happ` самодостаточен.
+Полученный бинарник `ghx` самодостаточен.
 
 > В `go.mod` нет директив `replace`, поэтому они больше не мешают `go install`:
-> `go install github.com/aimuzov/happ-cli/cmd/happ@latest` работает по
+> `go install github.com/cyb3r1n1t14t1v3/ghostx/cmd/ghostx@latest` работает по
 > опубликованному тегу. Готовый бинарник или локальный `go build` всё равно
 > проще.
 
@@ -131,11 +140,11 @@ go build -o happ ./cmd/happ/   # нужен Go 1.26+
 ### Подписки
 
 ```sh
-happ sub add https://panel.example/sub/TOKEN --name myvpn   # добавить (станет активной)
-happ sub list                                               # список подписок
-happ sub update [name]                                      # обновить (по умолчанию активную)
-happ sub use <name>                                         # сделать подписку активной
-happ sub rm <name>                                          # удалить
+ghx sub add https://panel.example/sub/TOKEN --name myvpn   # добавить (станет активной)
+ghx sub list                                               # список подписок
+ghx sub update [name]                                      # обновить (по умолчанию активную)
+ghx sub use <name>                                         # сделать подписку активной
+ghx sub rm <name>                                          # удалить
 ```
 
 `sub list` показывает трафик и срок из заголовков подписки:
@@ -148,8 +157,8 @@ ACTIVE  NAME    TITLE       SERVERS  TRAFFIC          EXPIRES
 ### Серверы
 
 ```sh
-happ list           # серверы активной подписки
-happ list --sub x   # серверы конкретной подписки
+ghx list           # серверы активной подписки
+ghx list --sub x   # серверы конкретной подписки
 ```
 
 ```
@@ -162,16 +171,16 @@ happ list --sub x   # серверы конкретной подписки
 ### Подключение
 
 `connect` работает в foreground до прерывания `Ctrl+C`. Аргумент `selector`
-выбирает сервер: пусто = первый, число = индекс (1-based) из `happ list`, либо
+выбирает сервер: пусто = первый, число = индекс (1-based) из `ghx list`, либо
 подстрока тега без учёта регистра.
 
 ```sh
-happ connect                 # первый сервер, режим proxy
-happ connect 2               # сервер №2
-happ connect germany         # первый сервер с тегом, содержащим "germany"
+ghx connect                 # первый сервер, режим proxy
+ghx connect 2               # сервер №2
+ghx connect germany         # первый сервер с тегом, содержащим "germany"
 
-sudo happ connect 1 --system-proxy   # браузеры/приложения через системный прокси (без правки маршрутов)
-sudo happ connect 1 --mode tun       # полноценный системный VPN
+sudo ghx connect 1 --system-proxy   # браузеры/приложения через системный прокси (без правки маршрутов)
+sudo ghx connect 1 --mode tun       # полноценный системный VPN
 ```
 
 В обычном proxy-режиме настрой приложения на `socks5://127.0.0.1:10808`
@@ -213,8 +222,8 @@ sudo happ connect 1 --mode tun       # полноценный системный
 Отправлять выбранные адреса **мимо** туннеля (напрямую):
 
 ```sh
-sudo happ connect --mode tun --exclude google.com --exclude 10.0.0.0/8
-sudo happ connect --mode tun --exclude-file ./my-excludes.txt
+sudo ghx connect --mode tun --exclude google.com --exclude 10.0.0.0/8
+sudo ghx connect --mode tun --exclude-file ./my-excludes.txt
 ```
 
 Список — это значения `--exclude` плюс строки файла. По одному на строку;
@@ -275,27 +284,51 @@ TUN-устройство, а не зацикливались в него. Иск
   Safari/Chrome и приложения, игнорирующие SOCKS, идут через прокси. **Не трогает**
   таблицу маршрутов, поэтому **уживается с другим активным VPN**. Нужен `sudo`;
   прежние настройки прокси восстанавливаются при выходе. Если сессию убили
-  (`kill -9`) и прокси завис — сбросить командой `sudo happ system-proxy off`.
+  (`kill -9`) и прокси завис — сбросить командой `sudo ghx system-proxy off`.
 - **`connect --mode tun`** — полноценный системный VPN через utun, перехватывает
   весь трафик. Нужен `sudo`. Если параллельно активен другой VPN — сначала
   отключи его, чтобы туннели не дрались за маршруты/DNS.
 
+### Демон, TUI и веб-интерфейс
+
+```sh
+ghx                          # интерактивный TUI (графики трафика, профили, маршрутизация)
+ghx serve                    # фоновый демон: веб-интерфейс/API на 127.0.0.1:8080
+ghx serve --port 9090        # свой порт веб-интерфейса
+ghx serve --no-web           # демон без веб-интерфейса
+ghx serve --autostart        # поднимать VPN-сессию при старте демона
+ghx start [профиль]          # запустить сессию через работающий демон
+ghx stop                     # остановить сессию
+ghx status [--json]          # состояние сессии, скорости, суммарный трафик
+ghx add <url|vless://...>    # добавить URL подписки или одну ссылку
+ghx apps                     # запущенные процессы для маршрутизации по приложениям
+ghx rules show [профиль]     # правила маршрутизации профиля (all/only/exclude)
+ghx rules set --mode only --app firefox --kill-switch
+ghx service install          # systemd-юнит, запускающий `ghx serve` (sudo)
+ghx service status|logs|uninstall
+```
+
+Веб-интерфейс слушает только `127.0.0.1` и требует bearer-токен (генерируется
+при первом `ghx serve`, сохраняется в каталог конфига; печатается один раз при
+запуске и хранится в `daemon.json`). TUI и веб-интерфейс работают с одним
+демоном, поэтому сессия, запущенная в одном, видна в другом.
+
 ### Прочие команды
 
 ```sh
-happ config [selector]       # вывести сгенерированный конфиг xray-core (отладка)
-happ update                  # самообновление из GitHub Releases
-happ system-proxy off        # аварийный сброс системного прокси (sudo)
+ghx config [selector]       # вывести сгенерированный конфиг xray-core (отладка)
+ghx update                  # самообновление из GitHub Releases
+ghx system-proxy off        # аварийный сброс системного прокси (sudo)
 ```
 
 ### Самообновление
 
-`happ update` ставит последний [GitHub-релиз](https://github.com/GenkaOk/happ-cli/releases):
+`ghx update` ставит последний [GitHub-релиз](https://github.com/cyb3r1n1t14t1v3/ghostx/releases):
 
 ```sh
-happ update              # проверить, скачать, сверить и заменить бинарник
-happ update --check      # только показать current/latest; ничего не скачивает
-sudo happ update         # обновление системной установки (роутер, /usr/local/bin)
+ghx update              # проверить, скачать, сверить и заменить бинарник
+ghx update --check      # только показать current/latest; ничего не скачивает
+sudo ghx update         # обновление системной установки (роутер, /usr/local/bin)
 ```
 
 Команда печатает текущую и последнюю версии, выбирает ассет под текущую
@@ -306,14 +339,14 @@ sudo happ update         # обновление системной устано�
 
 Прежний бинарник сохраняется как `<exe>.old`; новый пишется в `<exe>.new` и
 атомарно переименовывается на место (в Windows работающий образ сначала
-отодвигается). Если `happ` запускается через симлинк, обновляется реальный
+отодвигается). Если `ghx` запускается через симлинк, обновляется реальный
 файл, а не ссылка.
 
 Работающий процесс продолжает использовать старую сборку: чтобы применить
-обновление, перезапусти `happ connect` или сервис, который им управляет.
+обновление, перезапусти `ghx connect` или сервис, который им управляет.
 Обновление бинарника, принадлежащего root (на роутере, в `/opt/bin` или
 `/usr/local/bin`), требует root; если каталог недоступен для записи,
-`happ update` называет его и отказывается работать.
+`ghx update` называет его и отказывается работать.
 
 `connect --auto-update` (ключ конфига `auto-update: true`) выполняет ту же
 проверку прямо перед подключением, с бюджетом 15 секунд:
@@ -328,16 +361,16 @@ connect:
 keeps running the old build, restart to apply`. Поверх сборки `dev`
 автообновление не ставится.
 
-Опубликованные бинарники сообщают в качестве версии свой тег (`happ --version`)
+Опубликованные бинарники сообщают в качестве версии свой тег (`ghx --version`)
 — именно его сравнивает обновлятор; локальные сборки по-прежнему показывают
-`dev` и требуют `happ update --force`, чтобы поставить поверх них релиз.
-`--repo owner/name` или `HAPP_UPDATE_REPO` выбирают форк или зеркало.
+`dev` и требуют `ghx update --force`, чтобы поставить поверх них релиз.
+`--repo owner/name` или `GHOSTX_UPDATE_REPO` выбирают форк или зеркало.
 `--check` ничего не пишет на диск.
 
 ## Конфигурация и хранение
 
 Состояние (подписки и кэш ссылок) хранится в `state.json` в конфиг-каталоге
-пользователя (`~/Library/Application Support/happ-cli` на macOS),
+пользователя (`~/Library/config/ghostx` на macOS),
 переопределяется глобальным флагом `--home`.
 
 Значения из `connect:` в `config.yaml` служат значениями по умолчанию для
@@ -404,13 +437,13 @@ DNS-сервер провайдера, завёрнутый в VPN, не отв�
 - **DNS по-прежнему идёт через туннель**, если не указан `--dns-proxy=false`.
 - **`tun-direct` на Linux требует ручной настройки маршрутов**: TUN в xray-core только создаёт сетевой интерфейс (см. `proxy/tun/tun_linux.go`: "nothing more than create a network interface") и **не** устанавливает системные маршруты. В отличие от `--mode tun`, трафик сам не перенаправляется — добавьте маршруты/policy-rules вручную или используйте `--mode tun`.
 - `connect` работает в **foreground**; фонового демона пока нет.
-- `kill -9` пропускает очистку, но stale-маршруты чистятся автоматически при следующем `connect`. Для ручной очистки: `sudo happ cleanup-tun`.
+- `kill -9` пропускает очистку, но stale-маршруты чистятся автоматически при следующем `connect`. Для ручной очистки: `sudo ghx cleanup-tun`.
 
 ## Структура проекта
 
 | Пакет               | Назначение                                                   |
 | ------------------- | ------------------------------------------------------------ |
-| `cmd/happ`          | точка входа                                                  |
+| `cmd/ghostx`          | точка входа                                                  |
 | `internal/check`    | проверка соединения (Cloudflare trace)                       |
 | `internal/cli`      | команды cobra                                                |
 | `internal/config`   | YAML-конфигурация                                            |
@@ -454,6 +487,6 @@ Workflow `build-release` (`.github/workflows/build-release.yml`) собирае�
 amd64/arm64/armv5-7/mips/mipsle) и публикует их в GitHub Releases. Сборки по
 тегу получают `-ldflags "-s -w -X main.version=${GITHUB_REF_NAME}"`, поэтому
 опубликованный бинарник сообщает в качестве версии свой тег (это нужно
-`happ update`); сборки из ветки остаются `dev`. Там сборка учитывает `replace`
+`ghx update`); сборки из ветки остаются `dev`. Там сборка учитывает `replace`
 из `go.mod` (happ-cli — главный модуль). Локальный прогон:
 `goreleaser release --clean --snapshot`.

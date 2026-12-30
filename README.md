@@ -1,25 +1,33 @@
 <p align="center">
-  <img src="assets/banner.png" alt="happ-cli" width="800" />
+  <img src="assets/banner.png" alt="ghostx" width="800" />
 </p>
 
-# happ-cli
+# ghostx
 
 **English** | [Русский](README.ru.md)
 
-A terminal VPN client compatible with [HAPP](https://happ.su) subscription
+A VPN client (`ghx`) compatible with [HAPP](https://happ.su) subscription
 profiles. It fetches a subscription, parses its share links
-(VLESS / VMess / Trojan / Shadowsocks), and connects through an embedded
-[xray-core](https://github.com/XTLS/Xray-core) — as a local proxy, a system
-proxy, or a full system-wide TUN tunnel.
+(VLESS / VMess / Trojan / Shadowsocks / Hysteria2), and connects through an
+embedded [xray-core](https://github.com/XTLS/Xray-core) — as a local proxy or a
+full system-wide TUN tunnel with per-application routing.
 
 Single self-contained binary: xray-core and tun2socks are embedded, no external
 binaries required.
 
 ## Features
 
-| | happ-cli | Other HAPP clients |
+| | ghostx | Other HAPP clients |
 |---|:---:|:---:|
 | Self-contained binary (no dependencies) | ✅ | ❌ |
+| Interactive TUI (traffic graphs, profiles, routing) | ✅ | ❌ |
+| Web UI dashboard (localhost, token auth) | ✅ | ❌ |
+| Headless daemon + systemd service | ✅ | ❌ |
+| Per-app routing (all / only / exclude by process or UID) | ✅ | ❌ |
+| Kill switch | ✅ | ❌ |
+| Traffic history & monthly totals (5m / 1h / 24h windows) | ✅ | ❌ |
+| Connection list with process attribution | ✅ | ❌ |
+| Subscription auto-update | ✅ | ❌ |
 | JSON subscription (Incy format) | ✅ | ❌ |
 | System-wide TUN VPN | ✅ | ❌ (proxy only) |
 | TUN-direct (ICMP/ping works) | ✅ | ❌ |
@@ -28,6 +36,7 @@ binaries required.
 | Health checks with dead-server tracking | ✅ | ❌ |
 | YAML config file | ✅ | ❌ |
 | DNS leak prevention (optional) | ✅ | ❌ |
+| EN / RU interface, light & dark themes | ✅ | ❌ |
 
 ## Supported protocols
 
@@ -72,21 +81,21 @@ base64 or JSON list ──► link.Parse / json.go ──► []link.Server
 
 Prebuilt binaries are published to GitHub Releases. Install with
 [mise](https://mise.jdx.dev) — no Go toolchain required. The binary inside the
-archive is `happ` (not `happ-cli`), so pass `exe=happ`:
+archive binary is `ghx`, so pass `exe=ghx`:
 
 ```sh
-mise use -g "github:aimuzov/happ-cli[exe=happ]@latest"
+mise use -g "github:cyb3r1n1t14t1v3/ghostx[exe=ghx]@latest"
 ```
 
 or pin it in `mise.toml`:
 
 ```toml
 [tools]
-"github:aimuzov/happ-cli" = { version = "latest", exe = "happ" }
+"github:cyb3r1n1t14t1v3/ghostx" = { version = "latest", exe = "ghx" }
 ```
 
 The `ubi` backend works the same way against the same releases, if you prefer it:
-`ubi:aimuzov/happ-cli[exe=happ]`.
+`ubi:cyb3r1n1t14t1v3/ghostx[exe=ghx]`.
 
 > For frequent installs, set `MISE_GITHUB_TOKEN` (or `GITHUB_TOKEN`) to avoid
 > GitHub API rate limits.
@@ -94,35 +103,35 @@ The `ubi` backend works the same way against the same releases, if you prefer it
 ### Manual download
 
 Download the archive for your OS/arch from the
-[Releases](https://github.com/aimuzov/happ-cli/releases) page, extract it, and
-put the `happ` binary on your `PATH`.
+[Releases](https://github.com/cyb3r1n1t14t1v3/ghostx/releases) page, extract it, and
+put the `ghx` binary on your `PATH`.
 
 | System | Architecture | Download |
 |--------|-------------|----------|
-| **Linux** | amd64 | [`happ-linux-amd64.tar.gz`](https://github.com/aimuzov/happ-cli/releases/latest/download/happ-linux-amd64.tar.gz) |
-| | arm64 | [`happ-linux-arm64.tar.gz`](https://github.com/aimuzov/happ-cli/releases/latest/download/happ-linux-arm64.tar.gz) |
-| | armv5 | [`happ-linux-armv5.tar.gz`](https://github.com/aimuzov/happ-cli/releases/latest/download/happ-linux-armv5.tar.gz) |
-| | armv6 | [`happ-linux-armv6.tar.gz`](https://github.com/aimuzov/happ-cli/releases/latest/download/happ-linux-armv6.tar.gz) |
-| | armv7 | [`happ-linux-armv7.tar.gz`](https://github.com/aimuzov/happ-cli/releases/latest/download/happ-linux-armv7.tar.gz) |
-| | mips (softfloat) | [`happ-linux-mips.tar.gz`](https://github.com/aimuzov/happ-cli/releases/latest/download/happ-linux-mips.tar.gz) |
-| | mipsle (softfloat) | [`happ-linux-mipsle.tar.gz`](https://github.com/aimuzov/happ-cli/releases/latest/download/happ-linux-mipsle.tar.gz) |
-| **macOS** | amd64 (Intel) | [`happ-darwin-amd64.tar.gz`](https://github.com/aimuzov/happ-cli/releases/latest/download/happ-darwin-amd64.tar.gz) |
-| | arm64 (Apple Silicon) | [`happ-darwin-arm64.tar.gz`](https://github.com/aimuzov/happ-cli/releases/latest/download/happ-darwin-arm64.tar.gz) |
-| **Windows** | amd64 | [`happ-windows-amd64.zip`](https://github.com/aimuzov/happ-cli/releases/latest/download/happ-windows-amd64.zip) |
-| | 386 | [`happ-windows-386.zip`](https://github.com/aimuzov/happ-cli/releases/latest/download/happ-windows-386.zip) |
+| **Linux** | amd64 | [`ghx-linux-amd64.tar.gz`](https://github.com/cyb3r1n1t14t1v3/ghostx/releases/latest/download/ghx-linux-amd64.tar.gz) |
+| | arm64 | [`ghx-linux-arm64.tar.gz`](https://github.com/cyb3r1n1t14t1v3/ghostx/releases/latest/download/ghx-linux-arm64.tar.gz) |
+| | armv5 | [`ghx-linux-armv5.tar.gz`](https://github.com/cyb3r1n1t14t1v3/ghostx/releases/latest/download/ghx-linux-armv5.tar.gz) |
+| | armv6 | [`ghx-linux-armv6.tar.gz`](https://github.com/cyb3r1n1t14t1v3/ghostx/releases/latest/download/ghx-linux-armv6.tar.gz) |
+| | armv7 | [`ghx-linux-armv7.tar.gz`](https://github.com/cyb3r1n1t14t1v3/ghostx/releases/latest/download/ghx-linux-armv7.tar.gz) |
+| | mips (softfloat) | [`ghx-linux-mips.tar.gz`](https://github.com/cyb3r1n1t14t1v3/ghostx/releases/latest/download/ghx-linux-mips.tar.gz) |
+| | mipsle (softfloat) | [`ghx-linux-mipsle.tar.gz`](https://github.com/cyb3r1n1t14t1v3/ghostx/releases/latest/download/ghx-linux-mipsle.tar.gz) |
+| **macOS** | amd64 (Intel) | [`ghx-darwin-amd64.tar.gz`](https://github.com/cyb3r1n1t14t1v3/ghostx/releases/latest/download/ghx-darwin-amd64.tar.gz) |
+| | arm64 (Apple Silicon) | [`ghx-darwin-arm64.tar.gz`](https://github.com/cyb3r1n1t14t1v3/ghostx/releases/latest/download/ghx-darwin-arm64.tar.gz) |
+| **Windows** | amd64 | [`ghx-windows-amd64.zip`](https://github.com/cyb3r1n1t14t1v3/ghostx/releases/latest/download/ghx-windows-amd64.zip) |
+| | 386 | [`ghx-windows-386.zip`](https://github.com/cyb3r1n1t14t1v3/ghostx/releases/latest/download/ghx-windows-386.zip) |
 
 ### From source
 
 ```sh
-git clone https://github.com/aimuzov/happ-cli
-cd happ-cli
-go build -o happ ./cmd/happ/   # requires Go 1.26+
+git clone https://github.com/cyb3r1n1t14t1v3/ghostx
+cd ghostx
+go build -o ghx ./cmd/ghostx/   # requires Go 1.26+
 ```
 
-The resulting `happ` binary is self-contained.
+The resulting `ghx` binary is self-contained.
 
 > `go.mod` declares no `replace` directives, so `go install` is not blocked by
-> them: `go install github.com/aimuzov/happ-cli/cmd/happ@latest` works against a
+> them: `go install github.com/cyb3r1n1t14t1v3/ghostx/cmd/ghostx@latest` works against a
 > published tag. A prebuilt binary or a local `go build` is still the simplest
 > route.
 
@@ -131,11 +140,11 @@ The resulting `happ` binary is self-contained.
 ### Subscriptions
 
 ```sh
-happ sub add https://panel.example/sub/TOKEN --name myvpn   # add (becomes active)
-happ sub list                                               # list subscriptions
-happ sub update [name]                                      # re-fetch (default: active)
-happ sub use <name>                                         # set the active subscription
-happ sub rm <name>                                          # remove
+ghx sub add https://panel.example/sub/TOKEN --name myvpn   # add (becomes active)
+ghx sub list                                               # list subscriptions
+ghx sub update [name]                                      # re-fetch (default: active)
+ghx sub use <name>                                         # set the active subscription
+ghx sub rm <name>                                          # remove
 ```
 
 `sub list` shows traffic and expiry from the subscription headers:
@@ -148,8 +157,8 @@ ACTIVE  NAME    TITLE       SERVERS  TRAFFIC          EXPIRES
 ### Servers
 
 ```sh
-happ list           # servers in the active subscription
-happ list --sub x   # servers in a specific subscription
+ghx list           # servers in the active subscription
+ghx list --sub x   # servers in a specific subscription
 ```
 
 ```
@@ -162,16 +171,16 @@ happ list --sub x   # servers in a specific subscription
 ### Connecting
 
 `connect` runs in the foreground until interrupted with `Ctrl+C`. The `selector`
-picks a server: empty = first, a number = 1-based index from `happ list`, or a
+picks a server: empty = first, a number = 1-based index from `ghx list`, or a
 case-insensitive substring of the server tag.
 
 ```sh
-happ connect                 # first server, proxy mode
-happ connect 2               # server #2
-happ connect germany         # first server whose tag matches "germany"
+ghx connect                 # first server, proxy mode
+ghx connect 2               # server #2
+ghx connect germany         # first server whose tag matches "germany"
 
-sudo happ connect 1 --system-proxy   # browsers/apps via system proxy (no routing changes)
-sudo happ connect 1 --mode tun       # full system-wide VPN
+sudo ghx connect 1 --system-proxy   # browsers/apps via system proxy (no routing changes)
+sudo ghx connect 1 --mode tun       # full system-wide VPN
 ```
 
 In plain proxy mode, point apps at `socks5://127.0.0.1:10808` (Firefox: enable
@@ -212,8 +221,8 @@ routes back.
 Send selected destinations **around** the tunnel (direct) instead of through it:
 
 ```sh
-sudo happ connect --mode tun --exclude google.com --exclude 10.0.0.0/8
-sudo happ connect --mode tun --exclude-file ./my-excludes.txt
+sudo ghx connect --mode tun --exclude google.com --exclude 10.0.0.0/8
+sudo ghx connect --mode tun --exclude-file ./my-excludes.txt
 ```
 
 Entries are the values of `--exclude` plus the lines of the file. One entry per
@@ -275,27 +284,51 @@ Limitations:
   touch the routing table, so it **coexists with another active VPN**. Needs
   `sudo`; the previous proxy settings are restored on exit. If a session was
   killed (`kill -9`) and the proxy stuck, reset it with
-  `sudo happ system-proxy off`.
+  `sudo ghx system-proxy off`.
 - **`connect --mode tun`** — a full system VPN via a utun device; captures all
   traffic. Needs `sudo`. If another VPN is active at the same time, disconnect it
   first so the tunnels don't fight over routes/DNS.
 
+### Daemon, TUI and web UI
+
+```sh
+ghx                          # interactive TUI (traffic graphs, profiles, routing)
+ghx serve                    # headless daemon: web UI/API on 127.0.0.1:8080
+ghx serve --port 9090        # custom web port
+ghx serve --no-web           # daemon without the web UI
+ghx serve --autostart        # start the VPN session on daemon boot
+ghx start [profile]          # start the session through the running daemon
+ghx stop                     # stop the session
+ghx status [--json]          # session state, rates, traffic totals
+ghx add <url|vless://...>    # add a subscription URL or a single share link
+ghx apps                     # running processes eligible for per-app routing
+ghx rules show [profile]     # per-profile routing rules (all/only/exclude)
+ghx rules set --mode only --app firefox --kill-switch
+ghx service install          # systemd unit running `ghx serve` (sudo)
+ghx service status|logs|uninstall
+```
+
+The web UI binds to `127.0.0.1` only and requires a bearer token (generated on
+first `ghx serve` and saved to the config dir; printed once at startup and
+stored in `daemon.json`). The TUI and the web UI talk to the same daemon, so
+starting a session in one is visible in the other.
+
 ### Other commands
 
 ```sh
-happ config [selector]       # print the generated xray-core config (debug)
-happ update                  # self-update from GitHub releases
-happ system-proxy off        # emergency reset of the system proxy (sudo)
+ghx config [selector]       # print the generated xray-core config (debug)
+ghx update                  # self-update from GitHub releases
+ghx system-proxy off        # emergency reset of the system proxy (sudo)
 ```
 
 ### Self-update
 
-`happ update` installs the latest [GitHub release](https://github.com/GenkaOk/happ-cli/releases):
+`ghx update` installs the latest [GitHub release](https://github.com/cyb3r1n1t14t1v3/ghostx/releases):
 
 ```sh
-happ update              # check, download, verify, replace the running binary
-happ update --check      # report current/latest only; downloads nothing
-sudo happ update         # system-wide install (router, /usr/local/bin)
+ghx update              # check, download, verify, replace the running binary
+ghx update --check      # report current/latest only; downloads nothing
+sudo ghx update         # system-wide install (router, /usr/local/bin)
 ```
 
 The command prints the current and latest versions, picks the asset for the
@@ -308,10 +341,10 @@ The previous binary is kept as `<exe>.old`; the new one is written to
 `<exe>.new` and atomically renamed into place (on Windows the running image is
 moved aside first). A symlinked launcher updates the real target, not the link.
 
-A running process keeps using the old build, so restart `happ connect` (or the
+A running process keeps using the old build, so restart `ghx connect` (or the
 service supervising it) to apply the update. Updating a binary owned by root —
 on a router, under `/opt/bin`, in `/usr/local/bin` — needs root; when the
-target directory is not writable `happ update` names it and refuses.
+target directory is not writable `ghx update` names it and refuses.
 
 `connect --auto-update` (config key `auto-update: true`) runs the same check
 right before connecting, with a 15-second budget:
@@ -326,15 +359,15 @@ connection. When it installs a new release it prints `updated to <tag>; this
 process keeps running the old build, restart to apply`. Auto-update never
 installs over a `dev` build.
 
-Released binaries report their tag as the version (`happ --version`), which is
+Released binaries report their tag as the version (`ghx --version`), which is
 what the updater compares; locally built binaries still report `dev` and need
-`happ update --force` to install a release over them. `--repo owner/name` or
-`HAPP_UPDATE_REPO` selects a fork or mirror. `--check` never writes to disk.
+`ghx update --force` to install a release over them. `--repo owner/name` or
+`GHOSTX_UPDATE_REPO` selects a fork or mirror. `--check` never writes to disk.
 
 ## Configuration & storage
 
 State (subscriptions and cached links) is stored as `state.json` in the
-per-user config directory (`~/Library/Application Support/happ-cli` on macOS),
+per-user config directory (`~/Library/config/ghostx` on macOS),
 overridable with the global `--home` flag.
 
 Values under `connect:` in `config.yaml` act as defaults for the corresponding
@@ -387,7 +420,7 @@ If name resolution breaks on LAN clients while the tunnel still passes traffic,
 the router's upstream resolver is probably unreachable through the tunnel: a
 private ISP DNS server routed into the VPN cannot answer. Point dnsmasq at a
 public resolver (for example `1.1.1.1`) or add that server with `--exclude`.
-happ does not intercept system DNS itself.
+ghx does not intercept system DNS itself.
 
 ## Limitations
 
@@ -401,13 +434,13 @@ happ does not intercept system DNS itself.
 - **DNS still goes through the tunnel** unless `--dns-proxy=false`.
 - **`tun-direct` needs manual routing on Linux**: xray-core's TUN only creates the network interface (see `proxy/tun/tun_linux.go`: "nothing more than create a network interface") and installs **no** system routes. Unlike `--mode tun`, it does not redirect traffic by itself — add routes/policy rules yourself, or use `--mode tun`.
 - `connect` runs in the **foreground**; there is no background daemon yet.
-- A `kill -9` skips cleanup, but stale routes are auto-cleaned on the next `connect`. Use `sudo happ cleanup-tun` for manual recovery.
+- A `kill -9` skips cleanup, but stale routes are auto-cleaned on the next `connect`. Use `sudo ghx cleanup-tun` for manual recovery.
 
 ## Project layout
 
 | Package             | Responsibility                                                    |
 | ------------------- | ----------------------------------------------------------------- |
-| `cmd/happ`          | entry point                                                       |
+| `cmd/ghostx`          | entry point                                                       |
 | `internal/check`    | connectivity health checks (Cloudflare trace)                     |
 | `internal/cli`      | cobra commands                                                    |
 | `internal/config`   | YAML configuration file                                           |
@@ -450,6 +483,6 @@ The `build-release` workflow (`.github/workflows/build-release.yml`) builds
 binaries for 12 OS/arch combinations (linux/darwin/windows, amd64/arm64/armv5-7/mips/mipsle)
 and uploads them to GitHub Releases. Tag builds get
 `-ldflags "-s -w -X main.version=${GITHUB_REF_NAME}"`, so a released binary
-reports its tag as the version (required by `happ update`); branch builds keep
-`dev`. Building there honors the `go.mod` `replace` directive (happ-cli is the
+reports its tag as the version (required by `ghx update`); branch builds keep
+`dev`. Building there honors the `go.mod` `replace` directive (ghostx forks it, the
 main module). Dry-run locally with `goreleaser release --clean --snapshot`.
