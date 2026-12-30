@@ -295,6 +295,7 @@ Limitations:
 ghx                          # interactive TUI (traffic graphs, profiles, routing)
 ghx serve                    # headless daemon: web UI/API on 127.0.0.1:8080
 ghx serve --port 9090        # custom web port
+ghx serve --addr 0.0.0.0     # listen on all interfaces (config web.addr, env GHOSTX_WEB_ADDR)
 ghx serve --no-web           # daemon without the web UI
 ghx serve --autostart        # start the VPN session on daemon boot
 ghx start [profile]          # start the session through the running daemon
@@ -308,10 +309,59 @@ ghx service install          # systemd unit running `ghx serve` (sudo)
 ghx service status|logs|uninstall
 ```
 
-The web UI binds to `127.0.0.1` only and requires a bearer token (generated on
+The web UI binds to `127.0.0.1` by default (`--addr`, config `web.addr`, env
+`GHOSTX_WEB_ADDR` to change it) and requires a bearer token (generated on
 first `ghx serve` and saved to the config dir; printed once at startup and
 stored in `daemon.json`). The TUI and the web UI talk to the same daemon, so
 starting a session in one is visible in the other.
+
+### Running in Docker / containers
+
+TUN mode on Linux needs privileges and kernel bits a stock container image
+doesn't have. The container must run as **root**, get `NET_ADMIN` +
+`SYS_ADMIN` capabilities and the `/dev/net/tun` device, and the image must
+include **iproute2** and **iptables** (`debian:stable-slim` lacks both):
+
+```sh
+docker run -it --rm \
+  --cap-add NET_ADMIN --cap-add SYS_ADMIN \
+  --device /dev/net/tun \
+  -v ./ghostx-config:/root/.config/ghostx \
+  your-ghx-image sh -c 'apt-get update && apt-get install -y iproute2 iptables &&
+    ghx add <url> mysub && ghx connect 1 -m tun'
+```
+
+`docker compose` equivalent:
+
+```yaml
+services:
+  ghx:
+    image: your-ghx-image
+    cap_add:
+      - NET_ADMIN
+      - SYS_ADMIN
+    devices:
+      - /dev/net/tun
+    sysctls:
+      - net.ipv4.ip_forward=1
+    volumes:
+      - ./ghostx-config:/root/.config/ghostx
+    ports:
+      - "8080:8080"
+    # install iproute2 + iptables in the image (Dockerfile), then:
+    #   ghx add <url> mysub && ghx connect 1 -m tun
+```
+
+To reach the web UI from outside the container, make the daemon listen on all
+interfaces — `ghx serve --addr 0.0.0.0`, or `web.addr: "0.0.0.0"` in
+`config.yaml`, or `GHOSTX_WEB_ADDR=0.0.0.0` — and publish the port
+(`ports: - "8080:8080"` in compose). **Security:** the bearer token is the only
+guard on the UI and API; keep it bound to `127.0.0.1` unless you must expose
+it, and use a strong token if you do.
+
+> `ghx connect` runs a standalone foreground session **without any web UI**.
+> The web UI is served only by the daemon: run `ghx serve` and start sessions
+> from the web UI, the TUI, or `ghx start`.
 
 ### Other commands
 

@@ -6,6 +6,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Configurable web UI listen address: `ghx serve --addr`, `GHOSTX_WEB_ADDR`
+  env, `web.addr` config key (default 127.0.0.1; needed to reach the UI from
+  outside a container); daemon.json now records the address.
+- TUI overhaul: btop-style dashboard (state banner, up/down sparklines scaled
+  to the terminal, session/month totals, hint bar), `?`/`F1` help overlay with
+  all keybindings (EN/RU), vim-style navigation, inline "add subscription by
+  URL" input, connection detail popup, start/stop with confirmations, server
+  quick-switch (stop+restart), graph window cycling (5m/1h/24h, persisted),
+  and a working Web UI toggle in settings (`w`).
+- `ghx connect` now delegates to a running `ghx serve` daemon: the session is
+  started through the daemon API, so the web UI, TUI and `ghx status` observe
+  the same session; Ctrl+C stops it via the daemon. `--standalone` forces the
+  old foreground behavior; `tun-direct` stays foreground (the daemon has no
+  such mode yet).
+
+### Fixed
+
+- Daemon API client uses a 3-minute timeout for session start (health checks
+  can exceed the old 10s client timeout).
+
 ## [0.2.0] - 2026-12-30
 
 ### Added

@@ -62,6 +62,31 @@ func graphSeries(samples []stats.Sample, width int) (ups, downs []float64) {
 	return ups, downs
 }
 
+// graphWidth picks the sparkline cell count for a terminal width: room for
+// the arrow/label/rate head and the peak tail, clamped so tiny terminals
+// still render something sane.
+func graphWidth(termWidth int) int {
+	gw := termWidth - 34
+	if gw < 4 {
+		gw = 4
+	}
+	if gw > 140 {
+		gw = 140
+	}
+	return gw
+}
+
+// seriesMax returns the largest value in a series (0 for empty).
+func seriesMax(vals []float64) float64 {
+	var max float64
+	for _, v := range vals {
+		if v > max {
+			max = v
+		}
+	}
+	return max
+}
+
 // sparkline renders one series as a row of block runes scaled to max.
 func sparkline(vals []float64, max float64, style func(string) string) string {
 	var b strings.Builder

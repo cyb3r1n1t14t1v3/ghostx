@@ -58,7 +58,14 @@ func daemonAlive(info *daemonInfo) bool {
 
 // daemonRequest calls the daemon API and decodes the JSON response into out.
 func daemonRequest(info *daemonInfo, method, path string, body any, out any) error {
-	client := &http.Client{Timeout: 10 * time.Second}
+	return daemonRequestTimeout(info, method, path, body, out, 10*time.Second)
+}
+
+// daemonRequestTimeout is daemonRequest with an explicit client timeout; long
+// operations like session start (health checks included) need more than the
+// default 10s.
+func daemonRequestTimeout(info *daemonInfo, method, path string, body any, out any, timeout time.Duration) error {
+	client := &http.Client{Timeout: timeout}
 	var reader *strings.Reader
 	if body != nil {
 		data, err := json.Marshal(body)

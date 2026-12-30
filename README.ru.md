@@ -295,6 +295,7 @@ TUN-устройство, а не зацикливались в него. Иск
 ghx                          # интерактивный TUI (графики трафика, профили, маршрутизация)
 ghx serve                    # фоновый демон: веб-интерфейс/API на 127.0.0.1:8080
 ghx serve --port 9090        # свой порт веб-интерфейса
+ghx serve --addr 0.0.0.0     # слушать все интерфейсы (конфиг web.addr, env GHOSTX_WEB_ADDR)
 ghx serve --no-web           # демон без веб-интерфейса
 ghx serve --autostart        # поднимать VPN-сессию при старте демона
 ghx start [профиль]          # запустить сессию через работающий демон
@@ -308,10 +309,59 @@ ghx service install          # systemd-юнит, запускающий `ghx ser
 ghx service status|logs|uninstall
 ```
 
-Веб-интерфейс слушает только `127.0.0.1` и требует bearer-токен (генерируется
-при первом `ghx serve`, сохраняется в каталог конфига; печатается один раз при
-запуске и хранится в `daemon.json`). TUI и веб-интерфейс работают с одним
-демоном, поэтому сессия, запущенная в одном, видна в другом.
+Веб-интерфейс по умолчанию слушает только `127.0.0.1` (меняется флагом `--addr`,
+ключом `web.addr` в конфиге или env `GHOSTX_WEB_ADDR`) и требует bearer-токен
+(генерируется при первом `ghx serve`, сохраняется в каталог конфига; печатается
+один раз при запуске и хранится в `daemon.json`). TUI и веб-интерфейс работают с
+одним демоном, поэтому сессия, запущенная в одном, видна в другом.
+
+### Запуск в Docker / контейнерах
+
+Для TUN-режима на Linux контейнеру нужны права и вещи, которых нет в обычном
+образе: запуск от **root**, capabilities `NET_ADMIN` + `SYS_ADMIN` и устройство
+`/dev/net/tun`, а в образ должны быть установлены **iproute2** и **iptables**
+(в `debian:stable-slim` их нет):
+
+```sh
+docker run -it --rm \
+  --cap-add NET_ADMIN --cap-add SYS_ADMIN \
+  --device /dev/net/tun \
+  -v ./ghostx-config:/root/.config/ghostx \
+  your-ghx-image sh -c 'apt-get update && apt-get install -y iproute2 iptables &&
+    ghx add <url> mysub && ghx connect 1 -m tun'
+```
+
+Эквивалент в `docker compose`:
+
+```yaml
+services:
+  ghx:
+    image: your-ghx-image
+    cap_add:
+      - NET_ADMIN
+      - SYS_ADMIN
+    devices:
+      - /dev/net/tun
+    sysctls:
+      - net.ipv4.ip_forward=1
+    volumes:
+      - ./ghostx-config:/root/.config/ghostx
+    ports:
+      - "8080:8080"
+    # установите iproute2 + iptables в образе (Dockerfile), затем:
+    #   ghx add <url> mysub && ghx connect 1 -m tun
+```
+
+Чтобы достучаться до веб-интерфейса снаружи контейнера, пусть демон слушает все
+интерфейсы — `ghx serve --addr 0.0.0.0`, либо `web.addr: "0.0.0.0"` в
+`config.yaml`, либо `GHOSTX_WEB_ADDR=0.0.0.0` — и пробросьте порт
+(`ports: - "8080:8080"` в compose). **Безопасность:** bearer-токен — единственная
+защита UI и API; оставьте привязку к `127.0.0.1`, если нет необходимости
+выставлять наружу, а при раскрытии используйте сильный токен.
+
+> `ghx connect` запускает автономную foreground-сессию **без веб-интерфейса**.
+> Веб-интерфейс отдаёт только демон: запустите `ghx serve`, а сессии поднимайте
+> из веб-интерфейса, TUI или через `ghx start`.
 
 ### Прочие команды
 

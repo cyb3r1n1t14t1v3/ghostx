@@ -2,7 +2,9 @@ package tui
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"net/url"
 	"strings"
 	"unicode"
 
@@ -11,6 +13,7 @@ import (
 	"github.com/cyb3r1n1t14t1v3/ghostx/internal/apps"
 	"github.com/cyb3r1n1t14t1v3/ghostx/internal/daemon"
 	"github.com/cyb3r1n1t14t1v3/ghostx/internal/routing"
+	"github.com/cyb3r1n1t14t1v3/ghostx/internal/store"
 )
 
 type webDoneMsg struct {
@@ -24,9 +27,23 @@ func (m *Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	if msg.Type == tea.KeyCtrlC || msg.String() == "q" {
 		return m, tea.Quit
 	}
+	if msg.String() == "?" || msg.Type == tea.KeyF1 {
+		m.help = !m.help
+		return m, nil
+	}
 	if m.help {
 		m.help = false
 		return m, nil
+	}
+	if m.connDetailID != 0 {
+		// The detail popup swallows keys; Esc/Enter close it.
+		if msg.Type == tea.KeyEsc || msg.Type == tea.KeyEnter {
+			m.connDetailID = 0
+		}
+		return m, nil
+	}
+	if m.addInput {
+		return m.handleAddKey(msg)
 	}
 	if m.appSearch {
 		return m.handleSearchKey(msg)
@@ -36,10 +53,6 @@ func (m *Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	}
 	if m.starting {
 		return m.handleStartKey(msg)
-	}
-	if msg.String() == "?" {
-		m.help = true
-		return m, nil
 	}
 	if handled, cmd := m.keyGlobal(msg); handled {
 		return m, cmd
@@ -64,11 +77,24 @@ func (m *Model) keyGlobal(msg tea.KeyMsg) (bool, tea.Cmd) {
 		}
 		return true, nil
 	case "g":
+		if m.tab == tabDashboard {
+			return true, m.cycleWindow()
+		}
 		return true, m.moveList(0, -1<<30)
 	case "G":
 		return true, m.moveList(0, 1<<30)
+	case "h":
+		m.nextTab(-1)
+		return true, nil
+	case "l":
+		m.nextTab(1)
+		return true, nil
 	}
 	switch msg.Type {
+	case tea.KeyHome:
+		return true, m.moveList(0, -1<<30)
+	case tea.KeyEnd:
+		return true, m.moveList(0, 1<<30)
 	case tea.KeyTab:
 		m.nextTab(1)
 		return true, nil
@@ -95,6 +121,9 @@ func (m *Model) keyGlobal(msg tea.KeyMsg) (bool, tea.Cmd) {
 func (m *Model) leaveTab() {
 	m.subConfirm = 0
 	m.appSearch = false
+	m.addInput = false
+	m.addURL = ""
+	m.connDetailID = 0
 	if m.tab == tabApps {
 		prof := m.activeProfile()
 		if prof != m.routingProfile {
@@ -219,6 +248,13 @@ func (m *Model) handleConfirmKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 				m.reloadSubs()
 				m.setToast("msg.deleted", name)
 			}
+		} else if m.subConfirm == 3 {
+			if err := m.mgr.Stop(); err != nil {
+				m.setToastErr("%v", err)
+			} else {
+				m.refreshStatus()
+				m.setToast("msg.stopped")
+			}
 		}
 		m.subConfirm = 0
 		return m, nil
@@ -229,44 +265,152 @@ func (m *Model) handleConfirmKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// handleStartKey drives the start-session submenu.
+// start-step identifiers within the start-session flow.
+const (
+	startStepProfiles = 0
+	startStepServers  = 1
+	startStepConfirm  = 2
+)
+
+// openStart begins the start-session flow. When profile is non-empty the
+// profile step is skipped (startBase=1); otherwise the user picks one first.
+func (m *Model) openStart(profile string) {
+	m.starting = true
+	m.startProfile = profile
+	m.servers = nil
+	m.srvCursor = 0
+	m.startMode = "proxy"
+	if profile != "" {
+		if sub, ok := m.st.Find(profile); ok {
+			m.servers = sub.Servers()
+		}
+		m.startBase = startStepServers
+		m.startStep = startStepServers
+		m.startSubCur = m.subCursor
+		return
+	}
+	m.startBase = startStepProfiles
+	m.startStep = startStepProfiles
+	m.startSubCur = clamp(m.cursorOfProfile(m.st.Active()), 0, max(0, len(m.subs)-1))
+}
+
+func (m *Model) cursorOfProfile(name string) int {
+	for i, s := range m.subs {
+		if s.Name == name {
+			return i
+		}
+	}
+	return 0
+}
+
+// startListLen is the length of the list shown on the current start step.
+func (m Model) startListLen() int {
+	switch m.startStep {
+	case startStepProfiles:
+		return len(m.subs)
+	case startStepServers:
+		return len(m.servers)
+	}
+	return 0
+}
+
+// startMove moves the cursor on the current start step.
+func (m *Model) startMove(d int) {
+	switch m.startStep {
+	case startStepProfiles:
+		m.startSubCur = clamp(m.startSubCur+d, 0, max(0, len(m.subs)-1))
+	case startStepServers:
+		m.srvCursor = clamp(m.srvCursor+d, 0, max(0, len(m.servers)-1))
+	}
+}
+
+func (m *Model) toggleMode() {
+	if m.startMode == "proxy" {
+		m.startMode = "tun"
+	} else {
+		m.startMode = "proxy"
+	}
+}
+
+// handleStartKey drives the start-session submenu: profile -> server ->
+// confirm. A running session is stopped before the new one starts (the daemon
+// supports only one session at a time); the confirm step says so.
 func (m *Model) handleStartKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.Type {
 	case tea.KeyEnter:
-		if len(m.servers) == 0 {
+		switch m.startStep {
+		case startStepProfiles:
+			if len(m.subs) == 0 {
+				m.starting = false
+				return m, nil
+			}
+			sub := m.subs[m.startSubCur]
+			m.servers = sub.Servers()
+			if len(m.servers) == 0 {
+				m.setToast("start.noServers")
+				return m, nil
+			}
+			m.startProfile = sub.Name
+			m.srvCursor = 0
+			m.startStep = startStepServers
+		case startStepServers:
+			if len(m.servers) == 0 {
+				m.starting = false
+				return m, nil
+			}
+			m.startStep = startStepConfirm
+		case startStepConfirm:
+			prof := m.startProfile
+			sel := fmt.Sprintf("%d", m.srvCursor+1)
+			mode := m.startMode
+			restart := m.status.State == daemon.StateRunning
 			m.starting = false
-			return m, nil
+			m.connecting = true
+			m.setToast("msg.starting")
+			mgr := m.mgr
+			return m, func() tea.Msg {
+				if restart {
+					_ = mgr.Stop()
+				}
+				err := mgr.Start(context.Background(), daemon.StartOpts{
+					Profile: prof,
+					Server:  sel,
+					Mode:    mode,
+				})
+				return doneMsg{err: err}
+			}
 		}
-		prof := m.startProfile
-		sel := fmt.Sprintf("%d", m.srvCursor+1)
-		mode := m.startMode
-		m.starting = false
-		m.connecting = true
-		m.setToast("msg.starting")
-		mgr := m.mgr
-		return m, func() tea.Msg {
-			err := mgr.Start(context.Background(), daemon.StartOpts{
-				Profile: prof,
-				Server:  sel,
-				Mode:    mode,
-			})
-			return doneMsg{err: err}
-		}
+		return m, nil
 	case tea.KeyEsc:
-		m.starting = false
+		if m.startStep > m.startBase {
+			m.startStep--
+		} else {
+			m.starting = false
+		}
+		return m, nil
+	case tea.KeyUp:
+		m.startMove(-1)
+		return m, nil
+	case tea.KeyDown:
+		m.startMove(1)
+		return m, nil
+	case tea.KeyLeft, tea.KeyRight:
+		if m.startStep == startStepConfirm {
+			m.toggleMode()
+		}
 		return m, nil
 	case tea.KeyRunes:
-		if string(msg.Runes) == "m" {
-			if m.startMode == "proxy" {
-				m.startMode = "tun"
-			} else {
-				m.startMode = "proxy"
-			}
+		switch string(msg.Runes) {
+		case "m":
+			m.toggleMode()
+			return m, nil
+		case "j":
+			m.startMove(1)
+			return m, nil
+		case "k":
+			m.startMove(-1)
 			return m, nil
 		}
-	}
-	if handled, cmd := m.keyTab(msg); handled {
-		return m, cmd
 	}
 	return m, nil
 }
@@ -341,24 +485,7 @@ func (m *Model) adjustSetting(dir int) tea.Cmd {
 		m.pal = paletteFor(m.settings.Theme)
 		m.saveSettings()
 	case 2: // web UI enabled
-		if m.Web == nil {
-			m.setToast("msg.webNoHook")
-			return nil
-		}
-		if m.settings.WebEnabled {
-			m.settings.WebEnabled = false
-			m.webAddr = ""
-			m.Web.StopWeb()
-			m.saveSettings()
-			return m.setToast("msg.webStopped")
-		}
-		m.settings.WebEnabled = true
-		port := m.settings.WebPort
-		web := m.Web
-		return func() tea.Msg {
-			addr, err := web.StartWeb(port)
-			return webDoneMsg{addr: addr, err: err}
-		}
+		return m.toggleWeb()
 	case 3: // web port
 		p := m.settings.WebPort + dir*10
 		if p < 1 {
@@ -389,10 +516,163 @@ func (m *Model) saveSettings() {
 	}
 }
 
-// keyTabExtra handles action keys for the profiles and apps tabs.
+// cycleWindow rotates the dashboard graph window (5m -> 1h -> 24h) and
+// persists the choice.
+func (m *Model) cycleWindow() tea.Cmd {
+	idx := 0
+	for i, r := range retentions {
+		if r == m.settings.Retention {
+			idx = i
+		}
+	}
+	idx = (idx + 1) % len(retentions)
+	m.settings.Retention = retentions[idx]
+	m.samples = m.mgr.History().Window(m.settings.RetentionDuration())
+	m.saveSettings()
+	return m.setToast("msg.window", m.settings.Retention)
+}
+
+// toggleWeb starts or stops the web UI via the Web hook.
+func (m *Model) toggleWeb() tea.Cmd {
+	if m.Web == nil {
+		return m.setToast("msg.webNoHook")
+	}
+	if m.settings.WebEnabled {
+		m.settings.WebEnabled = false
+		m.webAddr = ""
+		m.Web.StopWeb()
+		m.saveSettings()
+		return m.setToast("msg.webStopped")
+	}
+	m.settings.WebEnabled = true
+	port := m.settings.WebPort
+	web := m.Web
+	return func() tea.Msg {
+		addr, err := web.StartWeb(port)
+		return webDoneMsg{addr: addr, err: err}
+	}
+}
+
+// keyDash handles action keys on the dashboard tab.
+func (m *Model) keyDash(msg tea.KeyMsg) (bool, tea.Cmd) {
+	switch msg.String() {
+	case "s":
+		if len(m.subs) == 0 {
+			m.setToast("apps.noProfile")
+			return true, nil
+		}
+		m.openStart("")
+		return true, nil
+	case "x", "S":
+		if m.status.State != daemon.StateRunning {
+			return true, nil
+		}
+		m.subConfirm = 3
+		return true, nil
+	case "r":
+		m.refreshStatus()
+		m.reloadSubs()
+		return true, m.setToast("msg.refreshed")
+	case "w":
+		return true, m.toggleWeb()
+	}
+	return false, nil
+}
+
+// subNameFromURL derives a subscription name from a URL (its host, cleaned
+// up); it rejects anything that is not an http(s) URL with a host.
+func subNameFromURL(raw string) (string, error) {
+	u, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		return "", errors.New("invalid url")
+	}
+	host := u.Hostname()
+	if host == "" {
+		return "", errors.New("invalid url")
+	}
+	name := strings.NewReplacer(".", "-", ":", "-").Replace(host)
+	if name == "" {
+		return "", errors.New("invalid url")
+	}
+	return name, nil
+}
+
+// uniqueSubName appends -2, -3... until the name is free in the store.
+func uniqueSubName(st *store.Store, name string) string {
+	candidate := name
+	for i := 2; ; i++ {
+		if _, ok := st.Find(candidate); !ok {
+			return candidate
+		}
+		candidate = fmt.Sprintf("%s-%d", name, i)
+	}
+}
+
+// handleAddKey drives the profiles-tab one-line URL input.
+func (m *Model) handleAddKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	switch msg.Type {
+	case tea.KeyEsc:
+		m.addInput = false
+		m.addURL = ""
+		return m, nil
+	case tea.KeyEnter:
+		m.addInput = false
+		raw := strings.TrimSpace(m.addURL)
+		m.addURL = ""
+		if raw == "" {
+			return m, nil
+		}
+		name, err := subNameFromURL(raw)
+		if err != nil {
+			m.setToast("msg.badURL")
+			return m, nil
+		}
+		name = uniqueSubName(m.st, name)
+		if err := m.st.Upsert(store.SubEntry{Name: name, URL: raw}); err != nil {
+			m.setToastErr("%v", err)
+			return m, nil
+		}
+		m.reloadSubs()
+		m.subCursor = m.cursorOfProfile(name)
+		m.setToast("msg.subAdded", name)
+		mgr := m.mgr
+		return m, func() tea.Msg {
+			return refreshDoneMsg{profile: name, err: mgr.RefreshSubscription(name)}
+		}
+	case tea.KeyBackspace:
+		if len(m.addURL) > 0 {
+			r := []rune(m.addURL)
+			m.addURL = string(r[:len(r)-1])
+		}
+		return m, nil
+	case tea.KeyRunes:
+		for _, r := range msg.Runes {
+			if unicode.IsPrint(r) && r != ' ' {
+				m.addURL += string(r)
+			}
+		}
+		return m, nil
+	}
+	return m, nil
+}
+
+// keyExtra handles action keys per tab.
 func (m *Model) keyExtra(msg tea.KeyMsg) (bool, tea.Cmd) {
+	if m.tab == tabDashboard {
+		return m.keyDash(msg)
+	}
 	if m.tab == tabProfiles {
 		return m.keyProfiles(msg)
+	}
+	if m.tab == tabConnections {
+		if msg.String() == "enter" {
+			live := m.mgr.Tracker().Live()
+			if m.connCursor < len(live) {
+				m.connDetailID = live[m.connCursor].ID
+			}
+			return true, nil
+		}
+		return false, nil
 	}
 	if m.tab == tabApps {
 		return m.keyApps(msg)
@@ -407,6 +687,11 @@ func (m *Model) keyExtra(msg tea.KeyMsg) (bool, tea.Cmd) {
 }
 
 func (m *Model) keyProfiles(msg tea.KeyMsg) (bool, tea.Cmd) {
+	if msg.String() == "a" {
+		m.addInput = true
+		m.addURL = ""
+		return true, nil
+	}
 	if len(m.subs) == 0 {
 		return false, nil
 	}
@@ -431,28 +716,17 @@ func (m *Model) keyProfiles(msg tea.KeyMsg) (bool, tea.Cmd) {
 		}
 	case "s":
 		sub := m.subs[m.subCursor]
-		m.servers = sub.Servers()
+		m.openStart(sub.Name)
 		if len(m.servers) == 0 {
+			m.starting = false
 			m.setToast("start.noServers")
-			return true, nil
 		}
-		m.starting = true
-		m.startProfile = sub.Name
-		m.srvCursor = 0
-		m.startMode = "proxy"
 		return true, nil
 	case "x":
 		if m.status.State != daemon.StateRunning {
 			return true, nil
 		}
-		mgr := m.mgr
-		err := mgr.Stop()
-		if err != nil {
-			m.setToastErr("%v", err)
-		} else {
-			m.refreshStatus()
-			m.setToast("msg.stopped")
-		}
+		m.subConfirm = 3
 		return true, nil
 	}
 	return false, nil
@@ -472,6 +746,11 @@ func (m *Model) keyApps(msg tea.KeyMsg) (bool, tea.Cmd) {
 			} else {
 				m.appSel[k] = true
 			}
+		}
+		return true, nil
+	case "A":
+		for _, p := range m.appList {
+			m.appSel[appRuleFor(p).Key()] = true
 		}
 		return true, nil
 	case "m":

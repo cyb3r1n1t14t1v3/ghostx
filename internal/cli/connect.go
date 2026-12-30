@@ -7,10 +7,12 @@ import (
 	"net"
 	"os"
 	"os/exec"
+	"os/signal"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"sync/atomic"
+	"syscall"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -56,6 +58,7 @@ type connectOpts struct {
 
 func newConnectCmd(deps *Deps) *cobra.Command {
 	var mode, subName string
+	var standalone bool
 	var opts connectOpts
 
 	// Load config defaults — CLI flags override. Each flag is registered with
@@ -147,6 +150,20 @@ func newConnectCmd(deps *Deps) *cobra.Command {
 			if err != nil {
 				return err
 			}
+
+			// If a daemon is running, delegate the session to it so the web UI,
+			// TUI and `ghx status` observe the same session instead of a
+			// detached foreground process. tun-direct has no daemon equivalent
+			// yet and stays in the foreground.
+			if !standalone {
+				if info, derr := readDaemonInfo(dir); derr == nil && daemonAlive(info) {
+					if mode == "tun-direct" {
+						fmt.Fprintln(os.Stderr, "note: the daemon has no tun-direct support yet; running in the foreground (the web UI cannot see this session)")
+					} else {
+						return connectViaDaemon(cmd.Context(), info, dir, sub.Name, srv, mode, deps)
+					}
+				}
+			}
 			entries, err := loadExcludeEntries(opts.exclude, opts.excludeFile, dir)
 			if err != nil {
 				return err
@@ -201,6 +218,7 @@ func newConnectCmd(deps *Deps) *cobra.Command {
 	cmd.Flags().BoolVar(&opts.autoUpdate, "auto-update", opts.autoUpdate, "check GitHub for a newer ghx and install it before connecting (best effort)")
 	cmd.Flags().StringArrayVar(&opts.exclude, "exclude", opts.exclude, "domain or IPv4 CIDR to send outside the tunnel (repeatable)")
 	cmd.Flags().StringVar(&opts.excludeFile, "exclude-file", opts.excludeFile, "file with exclusion entries, one per line (default: <config dir>/exclude.txt if present)")
+	cmd.Flags().BoolVar(&standalone, "standalone", false, "run in the foreground even when a ghostx daemon is running")
 	_ = cmd.RegisterFlagCompletionFunc("sub", completeSubFlag(deps))
 	_ = cmd.RegisterFlagCompletionFunc("mode", func(*cobra.Command, []string, string) ([]cobra.Completion, cobra.ShellCompDirective) {
 		return []cobra.Completion{
@@ -243,6 +261,42 @@ func loadExcludeEntries(inline []string, file, dir string) ([]string, error) {
 		entries = append(entries, line)
 	}
 	return entries, nil
+}
+
+// connectViaDaemon delegates the session to a running `ghx serve` daemon so
+// the web UI, TUI and `ghx status` observe the same session instead of a
+// detached foreground process. It blocks until interrupted (Ctrl+C), then
+// stops the session, mirroring the foreground connect UX.
+func connectViaDaemon(ctx context.Context, info *daemonInfo, dir, profile string, srv *link.Server, mode string, deps *Deps) error {
+	var st map[string]any
+	// Start runs synchronously on the daemon (health checks included), so give
+	// it a generous timeout.
+	if err := daemonRequestTimeout(info, "POST", "/api/start",
+		map[string]any{"profile": profile, "server": srv.Tag, "mode": mode}, &st, 3*time.Minute); err != nil {
+		return err
+	}
+	if deps.LastUsed != nil {
+		_ = deps.LastUsed.Mark(srv)
+	}
+	host := "127.0.0.1"
+	if info.Addr != "" && info.Addr != "0.0.0.0" {
+		host = info.Addr
+	}
+	fmt.Printf("Session started via daemon (%s mode).\n", mode)
+	fmt.Printf("Web UI:  http://%s:%d/  (MetaCubeXD; token in %s)\n", host, info.Port, daemonInfoPath(dir))
+	fmt.Printf("Classic: http://%s:%d/classic/\n", host, info.Port)
+	fmt.Println("Press Ctrl+C to disconnect.")
+
+	ictx, stop := signal.NotifyContext(ctx, syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+	<-ictx.Done()
+	fmt.Println("\nDisconnecting...")
+	if err := daemonRequest(info, "POST", "/api/stop", nil, &st); err != nil {
+		fmt.Fprintf(os.Stderr, "stop: %v\n", err)
+		return err
+	}
+	fmt.Println("Disconnected.")
+	return nil
 }
 
 func runProxy(ctx context.Context, srv *link.Server, o connectOpts) error {

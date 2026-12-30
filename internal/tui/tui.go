@@ -79,16 +79,24 @@ type Model struct {
 	refreshing  bool
 	refreshName string
 
-	// Start-session submenu.
+	// Start-session submenu: pick profile -> pick server -> confirm.
 	starting     bool
+	startStep    int // 0 profile, 1 server, 2 confirm
+	startBase    int // first visible step (1 when the profile is pre-picked)
 	startProfile string
+	startSubCur  int // cursor over profiles in step 0
 	servers      []*link.Server
 	srvCursor    int
 	startMode    string // "proxy" | "tun"
 	connecting   bool
 
+	// Profiles tab add-by-URL input.
+	addInput bool
+	addURL   string
+
 	// Connections tab state.
-	connCursor int
+	connCursor   int
+	connDetailID uint64 // 0 = popup closed
 
 	// Apps tab state.
 	routingProfile string
@@ -143,6 +151,7 @@ func Run(ctx context.Context, dir string) error {
 		return err
 	}
 	m := New(mgr, st, cfg, dir)
+	m.Web = newWebStarter(mgr, st, cfg, dir)
 	p := tea.NewProgram(m, tea.WithContext(ctx))
 
 	// Forward daemon state changes into the program.
@@ -234,6 +243,18 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tickMsg:
 		m.refreshStatus()
 		m.samples = m.mgr.History().Window(m.settings.RetentionDuration())
+		if m.connDetailID != 0 {
+			found := false
+			for _, c := range m.mgr.Tracker().Live() {
+				if c.ID == m.connDetailID {
+					found = true
+					break
+				}
+			}
+			if !found {
+				m.connDetailID = 0
+			}
+		}
 		var cmds []tea.Cmd
 		if m.refreshing {
 			cmds = append(cmds, spinnerTickCmd())
@@ -292,9 +313,9 @@ func (m *Model) setToastErr(format string, args ...any) {
 	m.toastAt = time.Now()
 }
 
-// toastActive reports whether the toast line should render.
+// toastActive reports whether the toast line should render (~3s lifetime).
 func (m Model) toastActive() bool {
-	return m.toast != "" && time.Since(m.toastAt) < 6*time.Second
+	return m.toast != "" && time.Since(m.toastAt) < 3*time.Second
 }
 
 // View renders the whole screen.
@@ -305,6 +326,14 @@ func (m Model) View() string {
 	body := m.tabView()
 	if m.help {
 		return lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, m.helpView())
+	}
+	if m.connDetailID != 0 {
+		for _, c := range m.mgr.Tracker().Live() {
+			if c.ID == m.connDetailID {
+				return lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center,
+					m.connDetailView(c))
+			}
+		}
 	}
 	lines := []string{m.tabBar(), "", body}
 	if m.toastActive() {
@@ -373,7 +402,8 @@ func (m Model) helpView() string {
 		{"1-5", "help.tabs"},
 		{"", "help.nav"},
 		{"q", "help.quit"},
-		{"?", "help.help"},
+		{"?/F1", "help.help"},
+		{"", "help.dash"},
 		{"", "help.profiles"},
 		{"", "help.start"},
 		{"", "help.connections"},
