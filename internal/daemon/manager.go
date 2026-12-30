@@ -46,18 +46,18 @@ type StartOpts struct {
 
 // Status is a snapshot of the running session.
 type Status struct {
-	State     State     `json:"state"`
-	Mode      string    `json:"mode,omitempty"`
-	Profile   string    `json:"profile,omitempty"`
-	Server    string    `json:"server,omitempty"`
-	Protocol  string    `json:"protocol,omitempty"`
-	Address   string    `json:"address,omitempty"`
-	StartedAt time.Time `json:"startedAt,omitempty"`
-	SocksPort int       `json:"socksPort,omitempty"`
-	UpRate    float64   `json:"upRate"`
-	DownRate  float64   `json:"downRate"`
-	SessionUp   int64   `json:"sessionUp"`
-	SessionDown int64   `json:"sessionDown"`
+	State       State        `json:"state"`
+	Mode        string       `json:"mode,omitempty"`
+	Profile     string       `json:"profile,omitempty"`
+	Server      string       `json:"server,omitempty"`
+	Protocol    string       `json:"protocol,omitempty"`
+	Address     string       `json:"address,omitempty"`
+	StartedAt   time.Time    `json:"startedAt,omitempty"`
+	SocksPort   int          `json:"socksPort,omitempty"`
+	UpRate      float64      `json:"upRate"`
+	DownRate    float64      `json:"downRate"`
+	SessionUp   int64        `json:"sessionUp"`
+	SessionDown int64        `json:"sessionDown"`
 	RoutingMode routing.Mode `json:"routingMode,omitempty"`
 }
 
@@ -82,12 +82,12 @@ type Manager struct {
 	hist    *stats.History
 	totals  *stats.TotalsStore
 
-	mu      sync.Mutex
-	sess    *session
-	lastUp  int64
-	lastDn  int64
-	stopFn  context.CancelFunc
-	events  []chan struct{}
+	mu     sync.Mutex
+	sess   *session
+	lastUp int64
+	lastDn int64
+	stopFn context.CancelFunc
+	events []chan struct{}
 }
 
 // Open creates a manager rooted at the config directory dir.
@@ -166,17 +166,17 @@ func (m *Manager) Status() Status {
 		rm = s.opts.Rules.Mode
 	}
 	return Status{
-		State:     StateRunning,
-		Mode:      s.opts.Mode,
-		Profile:   s.opts.Profile,
-		Server:    s.srv.Tag,
-		Protocol:  s.srv.Protocol,
-		Address:   fmt.Sprintf("%s:%d", s.srv.Address, s.srv.Port),
-		StartedAt: s.startedAt,
-		SocksPort: s.socksPort,
-		UpRate:    rUp,
-		DownRate:  rDn,
-		SessionUp: up,
+		State:       StateRunning,
+		Mode:        s.opts.Mode,
+		Profile:     s.opts.Profile,
+		Server:      s.srv.Tag,
+		Protocol:    s.srv.Protocol,
+		Address:     fmt.Sprintf("%s:%d", s.srv.Address, s.srv.Port),
+		StartedAt:   s.startedAt,
+		SocksPort:   s.socksPort,
+		UpRate:      rUp,
+		DownRate:    rDn,
+		SessionUp:   up,
 		SessionDown: dn,
 		RoutingMode: rm,
 	}
@@ -186,8 +186,8 @@ func (m *Manager) Status() Status {
 func (m *Manager) rates(up, down int64) (float64, float64) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	rUp := float64(up-m.lastUp)
-	rDn := float64(down-m.lastDn)
+	rUp := float64(up - m.lastUp)
+	rDn := float64(down - m.lastDn)
 	m.lastUp, m.lastDn = up, down
 	return rUp, rDn
 }
@@ -261,6 +261,9 @@ func (m *Manager) Start(ctx context.Context, opts StartOpts) error {
 		SocksPort: internalPort,
 		DNSProxy:  m.cfg.Connect.DNSProxy,
 	}
+	if os.Getenv("GHOSTX_DEBUG") != "" {
+		cfgOpts.LogLevel = "debug"
+	}
 	if dns := m.dnsServers(); len(dns) > 0 {
 		cfgOpts.DNSServers = dns
 	}
@@ -291,7 +294,7 @@ func (m *Manager) Start(ctx context.Context, opts StartOpts) error {
 	s.acct = acct
 
 	// Wait for the proxy path to work before raising routes.
-	if _, err := check.WaitURL(socksPort, m.cfg.Connect.CheckURL, 15*time.Second); err != nil {
+	if _, err := check.WaitURL(socksPort, m.cfg.Connect.CheckURL, 30*time.Second); err != nil {
 		s.shutdown()
 		return fmt.Errorf("daemon: connectivity check failed: %w", err)
 	}
@@ -327,9 +330,9 @@ func (m *Manager) startTunnel(s *session, srv *link.Server) error {
 	pinned.Address = ips[0]
 
 	tun, err := tunnel.Start(tunnel.Options{
-		SocksAddr: fmt.Sprintf("127.0.0.1:%d", s.socksPort),
-		ServerIPs: ips,
-		DirectMark: 255,
+		SocksAddr:   fmt.Sprintf("127.0.0.1:%d", s.socksPort),
+		ServerIPs:   ips,
+		DirectMark:  255,
 		DirectCIDRs: nil,
 	})
 	if err != nil {

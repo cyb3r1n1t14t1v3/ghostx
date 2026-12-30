@@ -13,11 +13,11 @@ import (
 
 // Sample is one point in the traffic history.
 type Sample struct {
-	T        time.Time `json:"t"`
-	UpRate   float64   `json:"up"`   // bytes per second
-	DownRate float64   `json:"down"` // bytes per second
-	UpTotal  int64     `json:"ut"`   // cumulative up bytes at sample time
-	DownTotal int64    `json:"dt"`
+	T         time.Time `json:"t"`
+	UpRate    float64   `json:"up"`   // bytes per second
+	DownRate  float64   `json:"down"` // bytes per second
+	UpTotal   int64     `json:"ut"`   // cumulative up bytes at sample time
+	DownTotal int64     `json:"dt"`
 }
 
 // Tracker holds atomic byte counters. Rates are derived by diffing counters
@@ -110,19 +110,19 @@ type ProfileTotals struct {
 
 // Totals is the persisted stats document (stats.json in the config dir).
 type Totals struct {
-	MonthKey string `json:"monthKey"` // "2006-01" format; month counters reset on change
-	MonthUp  int64  `json:"monthUp"`
-	MonthDown int64 `json:"monthDown"`
-	Profiles map[string]ProfileTotals `json:"profiles,omitempty"`
-	UpdatedAt time.Time `json:"updatedAt,omitempty"`
+	MonthKey  string                   `json:"monthKey"` // "2006-01" format; month counters reset on change
+	MonthUp   int64                    `json:"monthUp"`
+	MonthDown int64                    `json:"monthDown"`
+	Profiles  map[string]ProfileTotals `json:"profiles,omitempty"`
+	UpdatedAt time.Time                `json:"updatedAt,omitempty"`
 }
 
 // TotalsStore persists Totals to disk.
 type TotalsStore struct {
-	mu     sync.Mutex
-	path   string
-	data   Totals
-	dirty  bool
+	mu    sync.Mutex
+	path  string
+	data  Totals
+	dirty bool
 }
 
 // OpenTotals loads totals from dir/stats.json, resetting month counters when

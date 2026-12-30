@@ -4,7 +4,9 @@ package cli
 import (
 	"context"
 	"fmt"
+	"os"
 
+	"github.com/mattn/go-isatty"
 	"github.com/spf13/cobra"
 
 	"github.com/cyb3r1n1t14t1v3/ghostx/internal/store"
@@ -49,10 +51,12 @@ func newRootCmd(version string, deps *Deps) *cobra.Command {
 	var interactive bool
 	root := &cobra.Command{
 		Use:   "ghx",
-		Short: "HAPP-compatible terminal VPN client",
-		Long: "ghx is a terminal VPN client compatible with HAPP subscription profiles.\n" +
-			"It fetches a subscription, parses its share links (VLESS/VMess/Trojan/Shadowsocks),\n" +
-			"and connects through an embedded xray-core, either as a local proxy or a full TUN tunnel.",
+		Short: "ghostx — VLESS/VMess VPN client with TUI and web UI",
+		Long: "ghx (ghostx) is a VPN client for HAPP-style subscription profiles.\n" +
+			"It fetches subscriptions, parses share links (VLESS/VMess/Trojan/Shadowsocks/\n" +
+			"Hysteria2 with XTLS-Reality and TLS), and connects through an embedded\n" +
+			"xray-core as a local proxy or a full TUN tunnel with per-application routing.\n\n" +
+			"Without arguments ghx opens the interactive TUI.",
 		Version:       version,
 		SilenceUsage:  true,
 		SilenceErrors: false,
@@ -60,12 +64,20 @@ func newRootCmd(version string, deps *Deps) *cobra.Command {
 			if interactive {
 				return runInteractive(cmd.Context(), deps)
 			}
+			if isTerminal() {
+				return runTUI(cmd.Context())
+			}
 			return cmd.Help()
 		},
 	}
-	root.Flags().BoolVarP(&interactive, "interactive", "i", false, "interactively pick server and method, elevating via sudo as needed")
+	root.Flags().BoolVarP(&interactive, "interactive", "i", false, "legacy interactive picker (sudo re-exec flow)")
 	root.PersistentFlags().StringVar(&homeDir, "home", "", "config directory (default: per-user config dir + /ghostx)")
 	root.AddCommand(
+		newServeCmd(deps),
+		newAddCmd(deps),
+		newAppsCmd(),
+		newRulesCmd(deps),
+		newServiceCmd(),
 		newSubCmd(deps),
 		newListCmd(deps),
 		newConnectCmd(deps),
@@ -76,7 +88,15 @@ func newRootCmd(version string, deps *Deps) *cobra.Command {
 		newConfigInitCmd(),
 		newConfigShowCmd(),
 	)
+	for _, c := range newDaemonCmds(deps) {
+		root.AddCommand(c)
+	}
 	return root
+}
+
+// isTerminal reports whether stdin+stdout are a TTY (needed to open the TUI).
+func isTerminal() bool {
+	return isatty.IsTerminal(os.Stdin.Fd()) && isatty.IsTerminal(os.Stdout.Fd())
 }
 
 // storeDir resolves the config directory: the --home override, or the default.

@@ -131,7 +131,7 @@ func (t *DirectTarget) Fetch(timeout time.Duration) (string, error) {
 }
 
 // Wait retries Fetch until it succeeds or the timeout elapses, using the same
-// policy as waitVia: each attempt is capped at 3 seconds (and at the remaining
+// policy as waitVia: each attempt is capped at 10 seconds (and at the remaining
 // time), with a 250ms pause between attempts. On timeout it reports the attempt
 // count and the last error.
 func (t *DirectTarget) Wait(timeout time.Duration) (string, error) {
@@ -154,8 +154,8 @@ func retryFetch(fetch func(timeout time.Duration) (string, error), timeout time.
 		}
 
 		attemptTimeout := remaining
-		if attemptTimeout > 3*time.Second {
-			attemptTimeout = 3 * time.Second
+		if attemptTimeout > 10*time.Second {
+			attemptTimeout = 10 * time.Second
 		}
 		attempts++
 

@@ -109,7 +109,7 @@ func parseBody(body []byte) string {
 }
 
 // waitVia retries fetch until it succeeds or the timeout elapses. Each attempt
-// is capped at 3 seconds (and at the remaining time), with a 250ms pause
+// is capped at 10 seconds (and at the remaining time), with a 250ms pause
 // between attempts. On timeout it reports the attempt count and the last error.
 func waitVia(dial dialFunc, urlStr string, timeout time.Duration) (string, error) {
 	return retryFetch(func(attemptTimeout time.Duration) (string, error) {

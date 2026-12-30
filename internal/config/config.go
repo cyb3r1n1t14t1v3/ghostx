@@ -32,9 +32,39 @@ type Connect struct {
 	DNSServers []string `yaml:"dns-servers,omitempty"`
 }
 
+// Web holds web UI server settings.
+type Web struct {
+	// Port is the localhost port for the web UI (0 = 8080).
+	Port int `yaml:"port"`
+	// Token authenticates web API clients; generated on first serve if empty.
+	Token string `yaml:"token,omitempty"`
+	// NoWeb disables the web UI entirely.
+	NoWeb bool `yaml:"no-web,omitempty"`
+}
+
+// UI holds interface preferences shared by TUI and web UI.
+type UI struct {
+	// Language: "en" or "ru".
+	Language string `yaml:"language,omitempty"`
+	// Theme: "dark" or "light".
+	Theme string `yaml:"theme,omitempty"`
+	// Retention: traffic history window, "5m", "1h", or "24h".
+	Retention string `yaml:"retention,omitempty"`
+}
+
+// Autostart describes a session started automatically by `ghx serve`.
+type Autostart struct {
+	Enabled bool   `yaml:"enabled,omitempty"`
+	Profile string `yaml:"profile,omitempty"`
+	Mode    string `yaml:"mode,omitempty"`
+}
+
 // File is the root config structure.
 type File struct {
-	Connect Connect `yaml:"connect"`
+	Connect   Connect   `yaml:"connect"`
+	Web       Web       `yaml:"web,omitempty"`
+	UI        UI        `yaml:"ui,omitempty"`
+	Autostart Autostart `yaml:"autostart,omitempty"`
 }
 
 // Default returns a File with sensible defaults.

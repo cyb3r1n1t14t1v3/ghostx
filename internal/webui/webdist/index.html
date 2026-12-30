@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ghostx</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">ghost<span>x</span></div>
+  <div id="stateBadge" class="badge stopped" data-i18n="stopped">stopped</div>
+  <div class="rates mono">
+    <span class="up">&#9650; <span id="upRate">0 B/s</span></span>
+    <span class="down">&#9660; <span id="downRate">0 B/s</span></span>
+  </div>
+  <div class="controls">
+    <select id="modeSel" title="mode">
+      <option value="proxy">proxy</option>
+      <option value="tun">tun</option>
+    </select>
+    <button id="startStopBtn" class="primary" data-i18n="start">Start</button>
+  </div>
+  <div class="header-actions">
+    <button id="themeBtn" class="icon" title="theme">&#9788;</button>
+    <button id="langBtn" class="icon mono" title="language">EN</button>
+  </div>
+</header>
+
+<main>
+  <section class="card wide">
+    <div class="card-head">
+      <h2 data-i18n="traffic">Traffic</h2>
+      <div class="winbtns mono">
+        <button data-win="5m" class="win active">5m</button>
+        <button data-win="1h" class="win">1h</button>
+        <button data-win="24h" class="win">24h</button>
+      </div>
+    </div>
+    <canvas id="graph"></canvas>
+    <div class="totals-row mono">
+      <div><span data-i18n="session">session</span>: &#9650; <span id="sessUp">0 B</span> &#9660; <span id="sessDown">0 B</span></div>
+      <div><span data-i18n="month">month</span>: &#9650; <span id="monUp">0 B</span> &#9660; <span id="monDown">0 B</span></div>
+    </div>
+  </section>
+
+  <section class="card wide">
+    <div class="card-head">
+      <h2 data-i18n="connections">Connections</h2>
+      <div class="conn-tabs mono">
+        <button data-conn="live" class="conn-tab active" data-i18n="live">live</button>
+        <button data-conn="recent" class="conn-tab" data-i18n="recent">recent</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table id="connTable">
+        <thead><tr>
+          <th data-i18n="process">process</th>
+          <th data-i18n="target">target</th>
+          <th data-i18n="up">up</th>
+          <th data-i18n="down">down</th>
+          <th data-i18n="startedAt">started</th>
+        </tr></thead>
+        <tbody id="connBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="profiles">Profiles</h2>
+    <div id="profileList" class="profile-list"></div>
+    <div class="add-form">
+      <input id="subUrl" type="text" placeholder="subscription URL" data-i18n-ph="subUrlPh">
+      <input id="subName" type="text" placeholder="name (optional)">
+      <button id="addSubBtn" data-i18n="add">add</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="rules">Routing rules</h2>
+    <div class="rules-form">
+      <label><span data-i18n="profile">profile</span>
+        <select id="rulesProfile"></select>
+      </label>
+      <label><span data-i18n="routingMode">routing mode</span>
+        <select id="rulesMode">
+          <option value="all">all</option>
+          <option value="only">only</option>
+          <option value="exclude">exclude</option>
+        </select>
+      </label>
+      <label class="check">
+        <input id="killSwitch" type="checkbox"> <span data-i18n="killSwitch">kill switch</span>
+      </label>
+      <div class="app-picker">
+        <input id="appSearch" type="text" data-i18n-ph="searchApps" placeholder="search apps">
+        <div id="appList" class="app-list"></div>
+        <div id="appSelected" class="app-selected"></div>
+      </div>
+      <button id="saveRulesBtn" class="primary" data-i18n="save">save</button>
+      <span id="rulesMsg" class="msg"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="settings">Settings</h2>
+    <div class="settings-form">
+      <div><span data-i18n="webAddr">web address</span>: <span id="webAddr" class="mono"></span></div>
+      <label><span data-i18n="token">token</span>
+        <input id="tokenInput" type="password" autocomplete="off">
+      </label>
+      <button id="saveTokenBtn" data-i18n="reconnect">save &amp; reconnect</button>
+    </div>
+  </section>
+
+  <section class="card wide">
+    <div class="card-head"><h2 data-i18n="logs">Logs</h2></div>
+    <pre id="logPre" class="mono"></pre>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

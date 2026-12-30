@@ -235,8 +235,23 @@ func (s *Server) handle(client net.Conn) {
 	}
 	defer up.Close()
 
+	// SOCKS5 greeting to upstream: version 5, one method, no auth.
+	if _, err := up.Write([]byte{5, 1, 0}); err != nil {
+		_, _ = client.Write([]byte{5, 1, 0, 1})
+		return
+	}
+	var authResp [2]byte
+	if _, err := io.ReadFull(up, authResp[:]); err != nil {
+		_, _ = client.Write([]byte{5, 1, 0, 1})
+		return
+	}
+	if authResp[0] != 5 || authResp[1] != 0 {
+		_, _ = client.Write([]byte{5, 1, 0, 1})
+		return
+	}
+
 	// Relay CONNECT to upstream (no auth, same target).
-	buf := []byte{5, 1, 0, 1}
+	buf := []byte{5, 1, 0}
 	switch {
 	case tgt.ip != nil && tgt.ip.To4() != nil:
 		buf = append(buf, 1)
