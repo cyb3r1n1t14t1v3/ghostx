@@ -36,6 +36,9 @@ type Connect struct {
 type Web struct {
 	// Port is the localhost port for the web UI (0 = 8080).
 	Port int `yaml:"port"`
+	// Addr is the listen address; empty means 127.0.0.1. Use 0.0.0.0 to
+	// expose the UI outside a container/VM (the token still guards it).
+	Addr string `yaml:"addr,omitempty"`
 	// Token authenticates web API clients; generated on first serve if empty.
 	Token string `yaml:"token,omitempty"`
 	// NoWeb disables the web UI entirely.

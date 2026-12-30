@@ -15,6 +15,7 @@ import (
 
 // daemonInfo is the discovery file written by `ghx serve` into the config dir.
 type daemonInfo struct {
+	Addr      string `json:"addr,omitempty"`
 	Port      int    `json:"port"`
 	Token     string `json:"token"`
 	PID       int    `json:"pid"`

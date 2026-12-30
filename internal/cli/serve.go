@@ -26,6 +26,7 @@ import (
 func newServeCmd(deps *Deps) *cobra.Command {
 	var (
 		webPort   int
+		webAddr   string
 		webToken  string
 		noWeb     bool
 		autoStart bool
@@ -86,25 +87,39 @@ func newServeCmd(deps *Deps) *cobra.Command {
 			if port == 0 {
 				port = 8080
 			}
+			addr := webAddr
+			if addr == "" {
+				addr = os.Getenv("GHOSTX_WEB_ADDR")
+			}
+			if addr == "" {
+				addr = cfg.Web.Addr
+			}
+			if addr == "" {
+				addr = "127.0.0.1"
+			}
+			listenAddr := fmt.Sprintf("%s:%d", addr, port)
 
 			var srv *webui.Server
 			if !noWeb && !cfg.Web.NoWeb {
 				srv, err = webui.New(mgr, st, cfg, dir, webui.Options{
-					Addr:  fmt.Sprintf("127.0.0.1:%d", port),
+					Addr:  listenAddr,
 					Token: token,
 				})
 				if err != nil {
 					return fmt.Errorf("web ui: %w", err)
 				}
-				if err := writeDaemonInfo(dir, daemonInfo{Port: port, Token: token, PID: os.Getpid(), StartedAt: time.Now().Format(time.RFC3339)}); err != nil {
+				if err := writeDaemonInfo(dir, daemonInfo{Addr: addr, Port: port, Token: token, PID: os.Getpid(), StartedAt: time.Now().Format(time.RFC3339)}); err != nil {
 					return err
 				}
 				defer removeDaemonInfo(dir)
 
 				go func() {
-					fmt.Printf("Web UI: http://127.0.0.1:%d (token: %s)\n", port, token)
-					fmt.Printf("MetaCubeXD UI: http://127.0.0.1:%d/ (API: same host, token from daemon.json)\n", port)
-					fmt.Printf("Classic UI: http://127.0.0.1:%d/classic/\n", port)
+					fmt.Printf("Web UI: http://%s (token: %s)\n", listenAddr, token)
+					fmt.Printf("MetaCubeXD UI: http://%s/ (API: same host, token from daemon.json)\n", listenAddr)
+					fmt.Printf("Classic UI: http://%s/classic/\n", listenAddr)
+					if addr == "0.0.0.0" {
+						fmt.Println("warning: the web UI is bound to all interfaces; the token is its only guard")
+					}
 					if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 						fmt.Fprintf(os.Stderr, "web ui: %v\n", err)
 						stop()
@@ -143,6 +158,7 @@ func newServeCmd(deps *Deps) *cobra.Command {
 		},
 	}
 	cmd.Flags().IntVar(&webPort, "port", 0, "web UI port (default 8080)")
+	cmd.Flags().StringVar(&webAddr, "addr", "", "web UI listen address (default 127.0.0.1; env GHOSTX_WEB_ADDR; config web.addr)")
 	cmd.Flags().StringVar(&webToken, "token", "", "web API token (generated and saved when empty)")
 	cmd.Flags().BoolVar(&noWeb, "no-web", false, "disable the web UI")
 	cmd.Flags().BoolVar(&autoStart, "autostart", false, "start the VPN session on boot")
