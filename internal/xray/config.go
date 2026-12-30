@@ -6,6 +6,7 @@ package xray
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"github.com/cyb3r1n1t14t1v3/ghostx/internal/link"
 )
@@ -26,6 +27,10 @@ type Options struct {
 	// mark. On Linux TUN mode the tunnel adds a matching `ip rule fwmark`
 	// so direct connections do not loop back into the TUN device.
 	DirectMark int
+	// DNSServers overrides the DNS resolver servers used when DNSProxy is
+	// set (e.g. DoH URLs like https://cloudflare-dns.com/dns-query). Empty
+	// means the built-in defaults.
+	DNSServers []string
 }
 
 // Config is the root xray configuration object.
@@ -63,7 +68,7 @@ type LogConfig struct {
 // DNSConfig configures xray's built-in DNS resolver. All DNS queries are
 // resolved through the proxy outbound to prevent leaks.
 type DNSConfig struct {
-	Servers []string `json:"servers"`
+	Servers []any `json:"servers"`
 }
 
 type Inbound struct {
@@ -201,9 +206,28 @@ func BuildConfig(s *link.Server, opts Options) (*Config, error) {
 		Routing: buildRouting(exclusions),
 	}
 	if opts.DNSProxy {
-		cfg.DNS = &DNSConfig{Servers: []string{"1.1.1.1", "8.8.8.8"}}
+		servers := opts.DNSServers
+		if len(servers) == 0 {
+			servers = []string{"1.1.1.1", "8.8.8.8"}
+		}
+		cfg.DNS = &DNSConfig{Servers: dnsServerEntries(servers)}
 	}
 	return cfg, nil
+}
+
+// dnsServerEntries turns plain server strings into xray DNS server entries.
+// DoH URLs (http(s)://...) become server objects with an address, which is
+// the form xray's DNS config accepts for resolver-over-HTTPS.
+func dnsServerEntries(servers []string) []any {
+	out := make([]any, 0, len(servers))
+	for _, s := range servers {
+		if strings.HasPrefix(s, "https://") || strings.HasPrefix(s, "http://") {
+			out = append(out, map[string]any{"address": s})
+			continue
+		}
+		out = append(out, s)
+	}
+	return out
 }
 
 // buildRouting produces the exclude rules: one domain rule and/or one IP rule,

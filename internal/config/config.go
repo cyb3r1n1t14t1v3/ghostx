@@ -28,6 +28,8 @@ type Connect struct {
 	// with one entry per line (default: exclude.txt next to config.yaml).
 	Exclude     []string `yaml:"exclude"`
 	ExcludeFile string   `yaml:"exclude-file"`
+	// DNSServers overrides the in-tunnel DNS resolvers (e.g. DoH URLs).
+	DNSServers []string `yaml:"dns-servers,omitempty"`
 }
 
 // File is the root config structure.
